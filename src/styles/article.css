@@ -30,7 +30,6 @@
   text-decoration-thickness: 1px;
 }
 .prose a:hover { text-decoration-color: currentColor; }
-.prose strong { font-weight: var(--weight-heading); }
 .prose :is(ul,ol) { padding-left: 1.5em; }
 .prose li + li, .prose li p + p, .prose li > ul { margin-top: var(--space-item); }
 .prose li::marker { color: var(--quiet); }

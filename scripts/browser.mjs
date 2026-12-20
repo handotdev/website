@@ -52,6 +52,10 @@ try {
         assert.deepEqual(metrics.portraitSize, [20, 20])
         for (const offset of metrics.offsets) assert.equal(offset, metrics.yearColumn)
         if (path === home) {
+          const company = page.locator('main p').getByRole('link', { name: 'Mintlify', exact: true })
+          assert.equal(await company.getAttribute('href'), 'https://www.mintlify.com/')
+          const emphasis = await company.locator('strong').evaluate(el => getComputedStyle(el).fontWeight)
+          assert.equal(emphasis, await page.locator('main h2').first().evaluate(el => getComputedStyle(el).fontWeight))
           const entries = await page.locator('.years').evaluateAll(lists => lists.flatMap(list => {
             const items = [...list.querySelectorAll('li')]
             return items.map((item, index) => {

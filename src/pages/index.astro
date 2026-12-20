@@ -16,7 +16,7 @@ const appearances = [...interviews].sort((a, b) => b.date.localeCompare(a.date))
 <Shell>
   <section>
     <h2>About me</h2>
-    <p>{bio.before}<a href={bio.url}>{bio.company}</a>{bio.after}</p>
+    <p>{bio.before}<a href={bio.url}><strong>{bio.company}</strong></a>{bio.after}</p>
     <IconRow placement="content" label="Social profiles"><SocialLinks /></IconRow>
   </section>
   <section>
@@ -31,7 +31,6 @@ const appearances = [...interviews].sort((a, b) => b.date.localeCompare(a.date))
 </Shell>
 <style>
   p { margin-top: var(--space-heading); text-wrap: balance; }
-  p a { font-weight: var(--weight-medium); }
   ul { list-style: none; padding: 0 0 0 20px; margin-top: var(--space-compact); text-wrap: pretty; }
   li { position: relative; }
   li::before {
