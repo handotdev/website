@@ -1,8 +1,8 @@
 export const bio = {
-  before: "Hi, I'm Han. I was born in China, grew up in Canada, and now live in San Francisco. I co-founded ",
+  before: "Hi, I'm Han. I was born in China, grew up in Canada, and now live in San Francisco. I'm building ",
   company: 'Mintlify',
   url: 'https://www.mintlify.com/',
-  after: ' to empower humans and agents to build.',
+  after: " to make the world's knowledge accessible to humans and agents.",
 }
 
 export const beliefs = [
