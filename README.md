@@ -53,7 +53,7 @@ Use [tokens.css](src/styles/tokens.css) for shared color, type, spacing, page di
 
 Use Node 24. Run `npm ci` and `npm run dev`. Drafts are excluded locally too. Use a local, unpushed edit to preview one.
 
-- `npm run check` checks types. `npm test` checks reading time and RSS fallbacks.
+- `npm run check` checks types. `npm test` checks reading time, RSS fallbacks and the PostHog collector against a simulated browser and network.
 - `npm run build` generates HTML and the Vercel output, checks internal links, stable feed entries, media sizing, static routing and the 5 KiB gzip script budget. The check includes inline scripts and module preloads.
 - `npm run test:publishing` tests a temporary MDX post as a static essay, an interactive essay, an external link with a redirect, and a draft. It checks for leaked scripts, removes the fixture and rebuilds. Do not run other builds concurrently.
 - For browser checks, run `npx playwright install chromium`. Serve the built files with `python3 -m http.server 4186 --bind 127.0.0.1 --directory .vercel/output/static` in another terminal. Run `npm run test:browser` and `CHECK_BROWSER=http://127.0.0.1:4186 npm run test:publishing`. The browser suite also accepts `ORIGIN` for a deployed build and intercepts the counter.
@@ -62,3 +62,11 @@ Use Node 24. Run `npm ci` and `npm run dev`. Drafts are excluded locally too. Us
 ## Views
 
 Only the production project has `REDIS_URL`. The browser waits for visibility and paint, then posts to `/api/views/`. A path-scoped session cookie is shared across tabs. Its temporary random value becomes the word `seen` after success. An atomic Redis script keeps one permanent integer per post and a one-hour receipt for duplicate requests. Repeat visits read the total. The counter stores no IP addresses or user agents. Storage failures, preview deployments, known bots, prefetches and invalid requests leave the count blank. Clearing session cookies starts a new session. The count is approximate when cookies or JavaScript are blocked.
+
+## PostHog
+
+Set `PUBLIC_POSTHOG_PROJECT_TOKEN` to the public project token from the personal **han.dev** project and `PUBLIC_POSTHOG_HOST` to its regional ingestion origin in Vercel’s **Production** environment. Redeploy after changing either value. These values appear in the HTML. Never use a personal API key. Without configuration the site ships no collector.
+
+[Analytics](src/components/Analytics.astro) uses the [PostHog capture API](https://posthog.com/docs/api/capture) directly to stay within the 5 KiB script budget. The homepage and local posts send one `$pageview` after a visible paint and a best-effort `$pageleave` on exit. Opening an external writing or interview sends `archive link clicked` with the section, title and destination hostname. This records the click only. Article view counts stay independent.
+
+The collector runs on the production site and its han.dev and www.han.dev aliases. It skips crawlers, previews, automated browsers, Global Privacy Control and Do Not Track. It sends the page path, title, referring origin and basic campaign tags without raw query strings or fragments. No replay, analytics cookies or person profiles. A random visit ID is kept in tab session storage for up to 30 minutes of inactivity and at most 24 hours. Treat visitor counts as visits, since a returning reader can receive a new ID.

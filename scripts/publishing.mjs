@@ -59,8 +59,8 @@ function verify(minutes, interactive) {
   assert(item.find('description').text().includes('two days to try it'))
   assert.equal(item.find('description').text().includes('Weekend fallback'), interactive)
   assert(!item.find('description').text().includes('aria-expanded'))
-  assert.equal($('script').length > 2, interactive)
-  assert.equal(home('script').length, 2)
+  assert.equal($('script:not([data-posthog])').length > 2, interactive)
+  assert.equal(home('script:not([data-posthog])').length, 2)
   for (const page of ['/', ...home('#writings a[href^="/posts/"]').map((_, el) => home(el).attr('href')).get()]) {
     if (page !== path) assert(!html(page).html().includes(unique))
   }

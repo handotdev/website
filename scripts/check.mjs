@@ -16,6 +16,13 @@ function fileFor(path) {
   return join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '')
 }
 const home = load(readFileSync(fileFor('/')))
+const analytics = home('script[data-posthog]')
+assert(analytics.length <= 1, 'Only one PostHog collector per page')
+if (process.env.VERCEL_ENV !== 'production') {
+  assert.equal(analytics.length, 0, 'No analytics in local or preview builds')
+} else if (process.env.PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.PUBLIC_POSTHOG_HOST) {
+  assert.equal(analytics.length, 1, 'Check the PostHog project token and ingestion host')
+}
 for (const [path, size] of [['/favicon.png', 64], ['/apple-touch-icon.png', 180]]) {
   const { data, info } = await sharp(fileFor(path)).raw().toBuffer({ resolveWithObject: true })
   assert.deepEqual([info.width, info.height, info.channels], [size, size, 4])
@@ -67,6 +74,14 @@ assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length - ex
 for (const file of files) {
   const html = readFileSync(join(root, file))
   const $ = load(html)
+  const collector = $('script[data-posthog]')
+  assert.equal(collector.length, file === '404.html' ? 0 : analytics.length)
+  if (collector.length) {
+    assert.equal(collector.attr('data-site'), new URL(site).origin)
+    assert.equal(collector.attr('data-posthog'), analytics.attr('data-posthog'))
+    assert.equal(collector.attr('data-host'), analytics.attr('data-host'))
+    assert.equal(collector.attr('src'), undefined)
+  }
   assert.equal($('meta[property="og:image"]').length, 1)
   assert.equal($('meta[property="og:image"]').attr('content'), card.href)
   assert.equal($('meta[property="og:image:type"]').attr('content'), 'image/png')
@@ -126,7 +141,7 @@ for (const file of files) {
   assert.equal($('link[rel=stylesheet]').length, 0, 'Render-blocking CSS in ' + file)
   if (!page.startsWith('/posts/')) {
     assert.equal($('astro-island').length, 0)
-    assert.equal($('script').length, page === '/' ? 2 : 1, 'Unexpected global script')
+    assert.equal($('script:not([data-posthog])').length, page === '/' ? 2 : 1, 'Unexpected global script')
   } else {
     assert.equal($('astro-island:not([client=visible])').length, 0, 'Defer islands until visible')
   }

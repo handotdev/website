@@ -1,5 +1,6 @@
 ---
 import Header from './Header.astro'
+import Analytics from './Analytics.astro'
 import theme from '../scripts/theme.js?raw'
 import { inline } from '../lib/inline'
 import '../styles/base.css'
@@ -49,5 +50,6 @@ const shareAlt = 'A pixel-art view of the San Francisco skyline and Bay Bridge f
   <body>
     <Header />
     <main><slot /></main>
+    {(Astro.url.pathname === '/' || published) && <Analytics />}
   </body>
 </html>
