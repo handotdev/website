@@ -1,0 +1,18 @@
+---
+import { getImage } from 'astro:assets'
+
+interface Props {
+  src: string
+  poster: ImageMetadata
+  label: string
+}
+
+const { src, poster, label } = Astro.props
+const cover = await getImage({ src: poster, width: 864, format: 'webp' })
+---
+<figure>
+  <video loading="lazy" controls playsinline preload="none" width={poster.width} height={poster.height}
+    aria-label={label} poster={cover.src} src={src}>
+    <a href={src}>{label}</a>
+  </video>
+</figure>

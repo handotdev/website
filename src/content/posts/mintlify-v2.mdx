@@ -1,0 +1,62 @@
+---
+title: "Mintlify V2: Rebuilt"
+published: "2026-12-10"
+source: "https://www.mintlify.com/blog/mintlify-v2"
+description: "Today we're launching Mintlify V2, rebuilt from the ground up for the agent era so that humans and agents always get accurate information. Autopilot, a proactive agent for self-updating documentation, is now generally available, and every Mintlify site gets revamped themes with redesigned navigation and search, and pages that load 34% faster."
+---
+
+import Film from '../../components/Film.astro'
+import video from '../../assets/articles/mintlify-v2.mp4?url'
+import poster from '../../assets/articles/v2-poster.webp'
+import Figure from '../../components/Figure.astro'
+import sequoia from '../../assets/articles/sequoia.webp'
+
+Today we're launching Mintlify V2, rebuilt from the ground up for the agent era so that humans and agents always get accurate information. At its center is [Autopilot](https://www.mintlify.com/autopilot), a proactive agent for self-updating documentation, [now generally available](https://www.mintlify.com/blog/autopilot-generally-available).
+
+For the people reading your docs, 9 redesigned themes bring an updated layout, navigation, and search, built with the same care for small things that made teams choose Mintlify in the first place. Every Mintlify site also loads 34% faster.
+
+<Film src={video} poster={poster} label="Han introduces Mintlify V2" />
+
+## Agents now read most of your docs
+
+We power documentation for more than 20,000 companies. Today, agents account for more than [80% of documentation traffic](https://www.mintlify.com/data). From January to November, agent reading grew 30.4x while human readership grew 1.4x.
+
+Two years ago, we saw the trend of how people were beginning to rely more on agents to search for answers online. So, we shipped [llms.txt](https://www.mintlify.com/docs/ai/llmstxt) and [MCP server](https://www.mintlify.com/docs/ai/model-context-protocol) support to make documentation discoverable for agents and help people find what they were looking for. But over the past year, with the rise of coding agents, teams are shipping much faster than ever, and they started having a hard time keeping their docs up to date. That's why we built Autopilot.
+
+## Ensuring agents and humans always have up-to-date information
+
+Since we started Mintlify, customers have asked for some version of self-updating docs. Now that agents read most of your docs, it matters more: a stale page means a wrong answer for every agent that reads it.
+
+We think docs should keep pace with the product on their own, with your team deciding what ships. Autopilot watches everything you ship, works out what's actually launching, drafts the docs update, and sends it to your team to approve. Each approval and rejection teaches it how your team writes and works, so its drafts keep getting closer to what you'd write yourself. Whether an agent or a person is reading, your docs stay accurate as your product changes.
+
+We tried to build this many times as models improved. Autopilot runs on a new agent harness and memory we built for this problem. Read more about [the architecture behind Autopilot](https://www.mintlify.com/blog/harness-and-memory-architecture-behind-self-updating-docs).
+
+## Themes, revamped
+
+People made around 129 million visits to Mintlify-hosted docs last month. Agent traffic has grown much faster, but people still read docs, and we wanted reading yours to feel good.
+
+Most of what makes docs feel good goes unnoticed: spacing and type, how an interaction responds, how the sidebar behaves on a phone, an empty state. Our design team spent this release on those details across all 9 [themes](https://www.mintlify.com/docs/customize/themes).
+
+Every theme is rebuilt on our design system. Navigation and search are redesigned, with a new menu on phones. Components got the same attention: Mermaid diagrams now behave like a canvas you can zoom, and the changelog is its own page with search and filters. If your plan includes the assistant, it opens in a floating panel so the page stays usable.
+
+[Our own docs](https://www.mintlify.com/docs) now run on the [Sequoia v2 theme](https://sequoia.mintlify.site/) if you want to see it live. To move your site over, follow the [upgrade guide](https://www.mintlify.com/docs/customize/upgrade-theme).
+
+<Figure src={sequoia} alt="The Mintlify docs homepage on the Sequoia v2 theme, with the redesigned top navigation, search bar, and sidebar" />
+
+## Every site is 34% faster
+
+We moved our front end from Next.js to Vite, and pages now load 34% faster. Each page sends less code to the browser, and clicking from one page to the next is quicker too. You don't have to change anything to get it.
+
+## Control over who changes what
+
+As more people and agents edit your docs, you need control over what ships. New [review flows](https://www.mintlify.com/docs/editor/review) add an approval step before changes publish, and [expanded and custom roles](https://www.mintlify.com/docs/dashboard/roles) let you decide who can edit, review, and publish, down to the individual site.
+
+Built for agents. Better for humans.
+
+## Get started
+
+1. Create a Mintlify account, or open your [dashboard](https://app.mintlify.com) and go to **Autopilot**
+2. Connect your Git provider and Slack, then switch on the Autopilot toggle
+3. Ship a change and review the update Autopilot sends you in Slack
+
+[Sign up for Mintlify](https://app.mintlify.com/signup) and try Autopilot on your next release.

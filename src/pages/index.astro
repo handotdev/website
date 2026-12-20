@@ -1,0 +1,56 @@
+---
+import Shell from '../components/Shell.astro'
+import Archive from '../components/Archive.astro'
+import Skyline from '../components/Skyline.astro'
+import { bio, values } from '../data/home'
+import { pathFor, publishedPosts } from '../lib/posts'
+
+const entries = (await publishedPosts()).map(({ id, data }) => ({
+  title: data.title, date: data.published, href: pathFor(id),
+}))
+---
+<Shell>
+  <section>
+    <h2>About me</h2>
+    <p>{bio.before}<a href={bio.url}>{bio.company}</a>{bio.after}</p>
+  </section>
+  <section>
+    <h2>Values on builder ship</h2>
+    <ul role="list">
+      {values.map(line => <li>{line}</li>)}
+    </ul>
+  </section>
+  <section id="writings">
+    <div class="section-title">
+      <h2>Writings</h2>
+      <span aria-hidden="true">·</span>
+      <a href="/interviews/">Interviews and talks →</a>
+    </div>
+    <Archive {entries} />
+  </section>
+  <Skyline />
+</Shell>
+<style>
+  section + section { margin-top: 32px; }
+  p, ul { margin-top: 10px; text-wrap: pretty; }
+  p a { font-weight: 500; }
+  ul { list-style: none; padding: 0 0 0 20px; }
+  ul { margin-top: 12px; }
+  li { position: relative; }
+  li::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    left: -15px;
+    top: calc(.85em - 1px);
+    background: var(--quiet);
+    border-radius: 50%;
+    box-shadow: -3px -3px var(--quiet), -3px 3px var(--quiet);
+  }
+  li + li { margin-top: 7px; }
+  #writings { margin-top: 48px; scroll-margin-top: 36px; }
+  .section-title { display: flex; align-items: baseline; gap: 8px; line-height: 1.5; }
+  span { color: var(--quiet); }
+  .section-title a { font-size: 1rem; }
+</style>

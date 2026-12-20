@@ -1,0 +1,79 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { strict as assert } from 'node:assert'
+import { load } from 'cheerio'
+
+const output = resolve('.vercel/output')
+const root = join(output, 'static')
+const files = readdirSync(root, { recursive: true }).filter(f => f.endsWith('.html'))
+const routes = JSON.parse(readFileSync(join(output, 'config.json'))).routes
+assert(routes.some(r => r.src === '^/api/views/$' && r.dest === '_render'), 'Missing counter')
+assert(!routes.some(r => r.dest === '_render' && r.src === '^/.*$'), 'Dynamic fallback')
+
+function fileFor(path) {
+  return join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '')
+}
+const home = load(readFileSync(fileFor('/')))
+const links = home('.years a').map((_, a) => home(a).attr('href')).get()
+const rss = load(readFileSync(fileFor('/rss.xml')), { xml: true })
+const items = rss('item')
+assert.equal(items.length, links.length)
+assert.deepEqual(items.map((_, node) => new URL(rss(node).find('link').text()).pathname).get(), links)
+assert.equal(new Set(items.map((_, el) => rss(el).find('guid').text()).get()).size, links.length)
+assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length)
+for (const file of files) {
+  const html = readFileSync(join(root, file))
+  const $ = load(html)
+  const page = '/' + file.replace(/index\.html$/, '')
+  const url = new URL(page, rss('channel > link').text())
+  for (const anchor of $('a[href],link[rel="alternate"]')) {
+    const target = new URL($(anchor).attr('href'), url)
+    if (target.origin !== url.origin) continue
+    const targetHtml = readFileSync(fileFor(target.pathname))
+    if (target.hash) {
+      const dest = load(targetHtml)
+      assert(dest('[id]').toArray().some(el => dest(el).attr('id') === decodeURIComponent(target.hash.slice(1))),
+        'Missing fragment ' + target)
+    }
+  }
+  for (const el of $('img,video')) {
+    const src = $(el).attr('src')
+    assert($(el).attr('width') && $(el).attr('height'), 'Reserve dimensions in ' + file)
+    if (src && !src.startsWith('data:')) {
+      assert(src.startsWith('/'), 'Use local images and video')
+      readFileSync(fileFor(src))
+    }
+  }
+  if (page.startsWith('/posts/')) {
+    assert($('.prose').text().trim(), 'Empty article in ' + file)
+    assert($('time[datetime]').length && $('.meta').text().includes('min read'))
+    assert.equal($('#views').text(), '')
+    assert.equal($('h1').text(), items.eq(links.indexOf(page)).find('title').text())
+  } else {
+    assert.equal($('#views').length, 0)
+  }
+
+  // Count each external file, plus inline JS as one compressed stream.
+  let inline = ''
+  const sources = new Set()
+  for (const script of $('script:not([type="application/ld+json"]),link[rel=modulepreload],link[as=script]')) {
+    const src = $(script).attr('src') || $(script).attr('href')
+    if (src) sources.add(src)
+    else inline += $(script).text() + '\n'
+  }
+  assert.equal($('link[rel=stylesheet]').length, 0, 'Render-blocking CSS in ' + file)
+  if (!page.startsWith('/posts/')) {
+    assert.equal($('astro-island').length, 0)
+    assert.equal($('script').length, page === '/' ? 2 : 1, 'Unexpected global script')
+  } else {
+    assert.equal($('astro-island:not([client=visible])').length, 0, 'Defer islands until visible')
+  }
+  let js = gzipSync(inline).length
+  for (const src of sources) {
+    assert(src.startsWith('/_astro/'), 'Unexpected external script ' + src)
+    js += gzipSync(readFileSync(fileFor(src))).length
+  }
+  console.log(page, gzipSync(html).length, 'B HTML including', js, 'B JS (gzip)')
+  assert(js <= 5 * 1024, 'Initial JS exceeds 5 KiB in ' + page)
+}

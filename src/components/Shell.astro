@@ -1,0 +1,45 @@
+---
+import Header from './Header.astro'
+import theme from '../scripts/theme.js?raw'
+import { inline } from '../lib/inline'
+import '../styles/base.css'
+
+interface Props {
+  title?: string
+  description?: string
+  author?: string
+  published?: string
+  source?: string
+}
+const { title, published, source, author = 'Han Wang',
+  description = 'Han Wang, co-founder and CEO of Mintlify. Writing about building products and companies in San Francisco.' } = Astro.props
+const page = new URL(Astro.url.pathname, Astro.site)
+const home = Astro.url.pathname === '/'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline set:html={inline(theme)}></script>
+    <title>{title ? title + ' · Han Wang' : 'Han Wang'}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    <link rel="canonical" href={source || page} />
+    <link rel="alternate" type="application/rss+xml" title="Han Wang" href="/rss.xml" />
+    <link rel="icon" href="data:," />
+    <meta property="og:site_name" content="Han Wang" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    <meta property="og:url" content={page} />
+    <meta property="og:title" content={title || 'Han Wang'} />
+    <meta property="og:description" content={description} />
+    {published && <meta property="article:published_time" content={published} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content="@handotdev" />
+  </head>
+  <body>
+    <Header home={home} year={published?.slice(0, 4)} />
+    <main><slot /></main>
+  </body>
+</html>

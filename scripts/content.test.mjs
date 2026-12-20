@@ -1,0 +1,23 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { prose, feedBody } from '../src/lib/prose.ts'
+
+test('225 visible words a minute, rounded up', () => {
+  const html = '<p>' + 'it’s '.repeat(225) + '</p>'
+  const extra = 'hidden '.repeat(450)
+  assert.equal(prose('').minutes, 1)
+  assert.equal(prose(html + '<pre><code>' + extra + '</code></pre><script>' + extra +
+    '</script><span hidden>' + extra + '</span>').minutes, 1)
+  assert.equal(prose(html + '<aside>A</aside>').minutes, 2)
+  assert.equal(prose(html.repeat(2)).minutes, 2)
+  assert.equal(prose(html.repeat(2) + '<h2>Next</h2>').minutes, 3)
+})
+
+test('feed retains visible content, safe absolute links and video alternatives', () => {
+  const html = '<aside>Read <a href="/post/" onclick="alert()">here</a>.</aside>' +
+    '<button>Toggle</button><script>alert()</script><demo-box><p>Fallback</p></demo-box>' +
+    '<video controls><a href="./a.mp4">Watch</a></video>'
+  const feed = feedBody(html, new URL('https://example.org/posts/test/'))
+  assert.equal(feed, '<aside>Read <a href="https://example.org/post/">here</a>.</aside>' +
+    '<p>Fallback</p><a href="https://example.org/posts/test/a.mp4">Watch</a>')
+})

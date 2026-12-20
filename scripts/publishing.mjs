@@ -1,0 +1,108 @@
+import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, unlinkSync, writeFileSync, readdirSync } from 'node:fs'
+import { load } from 'cheerio'
+
+const slug = 'weekend-publishing-check'
+const file = 'src/content/posts/' + slug + '.mdx'
+const component = 'src/components/WeekendCheck.astro'
+const path = '/posts/' + slug + '/'
+const root = '.vercel/output/static'
+const html = name => load(readFileSync(root + name + 'index.html'))
+const build = () => execFileSync('npm', ['run', 'build'], { stdio: ['ignore', 'pipe', 'inherit'] })
+const fixture = `---
+title: "A weekend project"
+published: "2026-12-19"
+draft: false
+---
+
+import Aside from '../../components/Aside.astro'
+
+The whole thing started with a weekend.
+
+<Aside>We gave ourselves two days to try it.</Aside>
+`
+const unique = 'weekend-check-toggle'
+const widget = `<section>
+  <p>Weekend fallback for readers.</p>
+  <button hidden type="button" aria-expanded="true" id="${unique}">Toggle</button>
+</section>
+<script>
+  // ${'never count this as prose '.repeat(100)}
+  const button = document.getElementById('${unique}')!
+  const note = button.previousElementSibling as HTMLElement
+  button.hidden = false
+  button.onclick = () => {
+    note.hidden = !note.hidden
+    button.setAttribute('aria-expanded', String(!note.hidden))
+  }
+</script>
+`
+function verify(minutes, interactive) {
+  const $ = html(path)
+  assert.equal($('aside').text(), 'We gave ourselves two days to try it.')
+  assert.equal($('time').attr('datetime'), '2026-12-19')
+  assert.equal($('.meta > span').first().text(), 'By Han Wang')
+  assert($('.meta').text().includes(minutes + ' min read'))
+  const home = html('/')
+  assert.equal(home('.years li:first-child a').first().text(), 'A weekend project')
+  assert.equal(home('.years li:first-child a').first().attr('href'), path)
+  const feed = load(readFileSync(root + '/rss.xml'), { xml: true })
+  const item = feed('item').first()
+  assert.equal(item.find('title').text(), 'A weekend project')
+  assert.equal(new URL(item.find('link').text()).pathname, path)
+  assert(item.find('description').text().includes('two days to try it'))
+  assert.equal(item.find('description').text().includes('Weekend fallback'), interactive)
+  assert(!item.find('description').text().includes('aria-expanded'))
+  assert.equal($('script').length > 2, interactive)
+  for (const page of ['/', '/interviews/', '/posts/its-not-a-race/']) {
+    const el = html(page)
+    assert(!el.html().includes(unique))
+    assert.equal(el('script').length, page === '/interviews/' ? 1 : 2)
+  }
+}
+
+assert(!existsSync(file) && !existsSync(component), 'Refusing to overwrite an existing file')
+try {
+  writeFileSync(file, fixture)
+  build()
+  verify(1, false)
+  console.log('Static custom component, archive, reading time and RSS passed.')
+  writeFileSync(component, widget)
+  // Exactly 225 visible words before the widget. Its four fallback words
+  // change the reading time, but its source and the code sample must not.
+  const dynamic = fixture.replace('The whole', "import Demo from '../../components/WeekendCheck.astro'\n\nThe whole") +
+    '\n' + 'word '.repeat(210) + '\n\n<Demo />\n\n```js\n' + 'example '.repeat(300) + '\n```\n'
+  writeFileSync(file, dynamic)
+  build()
+  verify(2, true)
+  if (process.env.CHECK_BROWSER) {
+    const { chromium } = await import('playwright')
+    const browser = await chromium.launch()
+    try {
+      const p = await browser.newPage()
+      await p.goto(new URL(path, process.env.CHECK_BROWSER).href)
+      const button = p.locator('#' + unique)
+      await button.click({timeout:4000})
+      assert.equal(await button.getAttribute('aria-expanded'), 'false')
+      assert(!await p.getByText('Weekend fallback for readers.').isVisible())
+      const plain = await browser.newPage({ javaScriptEnabled: false })
+      await plain.goto(new URL(path, process.env.CHECK_BROWSER).href)
+      assert(await plain.getByText('Weekend fallback for readers.').isVisible())
+      assert(!await plain.locator('#' + unique).isVisible())
+    } finally { await browser.close() }
+  }
+  console.log('Interactive component, readable fallback and page isolation passed.')
+  writeFileSync(file, dynamic.replace('draft: false', 'draft: true'))
+  build()
+  assert(!existsSync(root + path))
+  for (const f of readdirSync(root, { recursive: true }).filter(f => /\.(html|xml|js|css)$/.test(f))) {
+    const bytes = readFileSync(root + '/' + f, 'utf8')
+    assert(![slug, unique, 'A weekend project', 'Weekend fallback for readers.'].some(s => bytes.includes(s)), 'Leaked draft in ' + f)
+  }
+  console.log('Draft removed from public output.')
+} finally {
+  if (existsSync(file)) unlinkSync(file)
+  if (existsSync(component)) unlinkSync(component)
+  build()
+}

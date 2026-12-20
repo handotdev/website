@@ -1,0 +1,49 @@
+# Han Wang
+
+A static Astro site. Vercel builds the production branch on push. The view counter is the only application endpoint that runs on request.
+
+## Publish
+
+Add one file such as `src/content/posts/a-weekend-project.mdx`. Use a unique, lowercase, hyphenated filename and keep it when editing. It determines the URL, feed ID and view key. This example stays private until you remove `draft: true` or set it to `false`.
+
+```mdx
+---
+title: "A weekend project"
+published: "2026-12-19"
+draft: true
+---
+
+import Aside from '../../components/Aside.astro'
+
+The whole thing started with a weekend.
+
+<Aside>We gave ourselves two days to try it.</Aside>
+```
+
+For plain writing, omit the import and component. Only the title and quoted calendar date are required. Keep the original date when editing. Optional fields are `author` (defaults to Han Wang), `description`, `draft`, and `source` (absolute original URL, used as the canonical and source credit). The first paragraph supplies the default description. A date alone does not schedule publication.
+
+Push to `main`. The article, archive, social tags, reading time and RSS are generated from the same MDX. The example above becomes `/posts/a-weekend-project/`. The loader validates drafts but excludes them before bundling. Keep private media under `src/assets`, imported from MDX. Everything in `public/` would be published unconditionally.
+
+Use [Figure](src/components/Figure.astro) for local images and [Film](src/components/Film.astro) for playback on demand. See [the YC essay](src/content/posts/ycombinator.mdx). A component can use a local native script and enhance visible HTML. Keep the fallback readable with scripts disabled. If adding a framework later, configure its Astro integration and feed renderer, then use a component-scoped `client:visible` island. No framework is required today.
+
+## Edit the site
+
+- [Bio and values](src/data/home.ts) and [appearances](src/data/interviews.ts) live separately from the archive.
+- [Portraits](src/assets/portraits) are square WebP crops. A post uses its publication year, e.g. `2025.webp`, or `current.webp` when missing. Only a 48px copy of that one photo is embedded. The current photo matches the LinkedIn portrait and comes from [Mintlify](https://www.mintlify.com/new/knowledge-report/full-report/han-wang.webp).
+- Dated portrait frames come from [Founders You Should Know, May 2023](https://www.youtube.com/watch?v=Om10EPJJr0U), [Scaling DevTools, August 2024](https://www.youtube.com/watch?v=JaMVGUlT3yI), [Wellfound, April 2025](https://www.youtube.com/watch?v=gaIi-4wSSUw) and [the Mintlify V2 launch film, December 2026](https://www.mintlify.com/blog/mintlify-v2).
+- The inline skyline uses [NOAA solar calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) at San Francisco’s longitude. Theme and time of day are independent.
+- To switch addresses later, add han.dev in this project’s Vercel Domains settings, follow Vercel’s verification and DNS instructions when ready, and change only `site` in [astro.config.mjs](astro.config.mjs) to `https://han.dev`. Push and check the feed and counter on the primary address. Cross-post canonicals stay on Mintlify.
+
+## Local checks
+
+Use Node 24. Run `npm ci` and `npm run dev`. Drafts are excluded locally too. Use a local, unpushed edit to preview one.
+
+- `npm run check` checks types. `npm test` checks reading time and RSS fallbacks.
+- `npm run build` generates HTML and the Vercel output, checks internal links, stable feed entries, media sizing, static routing and the 5 KiB gzip script budget. The check includes inline scripts and module preloads.
+- `npm run test:publishing` builds temporary static, interactive and draft posts, checks for leaked scripts, removes the fixtures and rebuilds. Do not run other builds concurrently.
+- For browser checks, run `npx playwright install chromium`. Serve the built files with `python3 -m http.server 4186 --bind 127.0.0.1 --directory .vercel/output/static` in another terminal. Run `npm run test:browser` and `CHECK_BROWSER=http://127.0.0.1:4186 npm run test:publishing`. The browser suite also accepts `ORIGIN` for a deployed build and intercepts the counter.
+- `npm run perf` needs Chrome and a completed build. It runs three isolated Lighthouse mobile tests per page against the feed origin or `ORIGIN`, writes JSON to a temporary directory and checks median LCP, CLS and TBT.
+
+## Views
+
+Only the production project has `REDIS_URL`. The browser waits for visibility and paint, then posts to `/api/views/`. A path-scoped session cookie is shared across tabs. Its temporary random value becomes the word `seen` after success. An atomic Redis script keeps one permanent integer per post and a one-hour receipt for duplicate requests. Repeat visits read the total. The counter stores no IP addresses or user agents. Storage failures, preview deployments, known bots, prefetches and invalid requests leave the count blank. Clearing session cookies starts a new session. The count is approximate when cookies or JavaScript are blocked.

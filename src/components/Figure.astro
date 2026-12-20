@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets'
+
+interface Props {
+  src: ImageMetadata
+  alt: string
+  eager?: boolean
+}
+
+const { src, alt, eager = false } = Astro.props
+---
+<figure>
+  <Image src={src} alt={alt} width={Math.min(src.width, 864)} widths={[432, 864, 1296]} sizes="(max-width: 480px) calc(100vw - 44px), 432px"
+    format="webp" quality={84} loading={eager ? 'eager' : 'lazy'} />
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>

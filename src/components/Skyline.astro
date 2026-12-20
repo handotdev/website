@@ -1,0 +1,21 @@
+---
+import scene from '../scripts/bay.js?raw'
+import { inline } from '../lib/inline'
+---
+<svg id="bay" width="100" height="24" viewBox="0 0 100 24" aria-hidden="true"
+     fill="currentColor" shape-rendering="crispEdges">
+  <defs><clipPath id="sky"><rect width="100" height="19" /></clipPath></defs>
+  <g clip-path="url(#sky)">
+    <path id="disc" style="display:none" d="M-1-2h2v1h1v2H1v1h-2V1h-1v-2h1Z" />
+  </g>
+  <path opacity=".44" d="M0 18v-1h3v-2h4v-1h4v1h5v-4h4v5h5v-4h3V9h3v5h9v-3h4v5h4v-4h6v-2h2v3h3v3h4v1h4v2H0z"/>
+  <path d="M2 19v-1h4v-2h4v-3h3v4h3v-2h3v-4h1V7h1V3h1v4h1v4h1v4h2v-2h3v4h2V8h1V7h3v1h1v6h2v-3h3v5h2V6h1V3h1V2h3v1h1v3h1v11h2v-3h4v3h2v-1h3v2h4v1Z"/>
+  <path d="M60 16h40v1H60zM81 6h2v13h-2zM82 6h-2v1h-1v1h-1v1h-2v1h-2v1h-3v1h-4v1h-5v1h5v-1h4v-1h3v-1h2v-1h2V9h1V8h1V7h2zM83 6h1v1h1v1h1v1h2v1h2v1h3v1h4v1h3v1h-3v-1h-4v-1h-3v-1h-2v-1h-2V9h-1V8h-1V7h-1z"/>
+  <path opacity=".44" d="M68 13h1v3h-1zM74 11h1v5h-1zM78 9h1v7h-1zM86 10h1v6h-1zM90 12h1v4h-1zM96 13h1v3h-1zM0 20h15v1H0zM18 20h15v1H18zM35 20h22v1H35zM63 20h10v1H63zM78 20h9v1h-9zM94 20h6v1h-6zM8 22h4v1H8zM21 22h5v1h-5zM43 22h7v1h-7zM59 22h3v1h-3zM81 22h3v1h-3z"/>
+  <path id="windows" style="display:none" fill="var(--paper)" d="M21 12h1v1h-1zM32 10h1v1h-1zM34 15h1v1h-1zM39 13h1v1h-1zM45 8h1v1h-1zM48 11h1v1h-1zM46 15h1v1h-1zM53 16h1v1h-1z" />
+  <path id="sail" opacity=".52" style="display:none" d="M-2 0h4v1h-4zM-1-4h1v3h-1zM0-2h1v1H0z" />
+</svg>
+<script is:inline set:html={inline(scene)}></script>
+<style>
+  #bay { display: block; color: var(--quiet); margin-top: 48px; }
+</style>

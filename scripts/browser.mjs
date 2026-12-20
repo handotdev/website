@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const origin = process.env.ORIGIN || 'http://127.0.0.1:4186'
+const browser = await chromium.launch()
+const home = '/'
+const short = '/posts/its-not-a-race/'
+const long = '/posts/ycombinator/'
+const pages = [home, short, long, '/interviews/']
+const open = (p, path) => p.goto(new URL(path, origin).href, {waitUntil: 'load'})
+
+try {
+  for (const width of [320, 390, 768, 1440]) {
+    for (const mode of ['light', 'dark']) {
+      const page = await browser.newPage({ viewport:{width, height: 844}, colorScheme: mode })
+      const errors = []
+      page.on('pageerror', e => errors.push(e))
+      await page.route('**/api/views/', r => r.fulfill({json:{views:1284}}))
+      for (const path of pages) {
+        await open(page, path)
+        if (path.startsWith('/posts')) {
+          await page.waitForSelector('#views:not(:empty)', { timeout: 3000 })
+          assert.equal(await page.locator('#views').textContent(), '1,284 views')
+          assert.equal(await page.locator('article .meta').evaluate(el =>
+            Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))), width < 441 ? 2 : 1)
+        }
+        assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+        const metrics = await page.evaluate(() => {
+          const name = document.querySelector('.name')
+          const left = el => el.getBoundingClientRect().left
+          const title = document.querySelector('main h2, main h1')
+          const link = document.querySelector('.years a')
+          return [left(name)-left(title), link && left(link)-left(title)]
+        })
+        assert.equal(metrics[0], 0)
+        if (metrics[1]) assert.equal(metrics[1], width < 541 ? 60 : 86)
+      }
+      assert.deepEqual(errors, [])
+      await page.close()
+    }
+    console.log('Dimensions, theme and metadata passed at',width)
+  }
+
+  for (const status of [200,503]) {
+    const page = await browser.newPage({ viewport:{ width: 320, height: 640 } })
+    let release
+    const blocked = new Promise(resolve => {release=resolve})
+    await page.route('**/api/views/', async route => {
+      await blocked
+      await route.fulfill({status, json: {views: 1}})
+    })
+    await open(page,short)
+    const first = page.locator('.prose p').first()
+    assert(await first.isVisible())
+    const before = await first.boundingBox()
+    await page.waitForTimeout(1200)
+    assert.equal(await page.locator('#views').textContent(),'')
+    release()
+    await page.waitForTimeout(300)
+    assert.equal(await page.locator('#views').textContent(),status===200?'1 view':'')
+    assert.deepEqual(await first.boundingBox(),before)
+    console.log('320px, delayed', status, 'first paragraph y =',before.y,'before and after')
+    await page.close()
+  }
+  {
+    const page = await browser.newPage({colorScheme:'dark'})
+    await page.route('**/api/views/',r=>r.fulfill({status:204}))
+    await open(page,home)
+    for (const label of ['RSS feed','Han on X','Han on LinkedIn','Han on GitHub','Toggle dark mode']) {
+      await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),label)
+      assert.notEqual(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'none')
+    }
+    await page.keyboard.press('Enter')
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
+    await page.locator('a[href="'+short+'"]').click()
+    await page.reload()
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
+    await page.locator('a.back').click()
+    assert(page.url().endsWith('/#writings'))
+    await page.goBack()
+    await page.locator('.name').click()
+    assert.equal(page.url(),new URL('/',origin).href)
+    await page.close()
+  }
+  {
+    const page = await browser.newPage({javaScriptEnabled:false,colorScheme:'dark',viewport:{width:320,height:680}})
+    for(const path of pages) {
+      await open(page,path)
+      assert(await page.locator('main').isVisible())
+      assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(18, 18, 19)')
+      assert(!await page.locator('button#theme').isVisible())
+      if (path.startsWith('/posts')) assert(await page.locator('article .prose p').count()>15)
+    }
+    await page.locator('a.back').click()
+    await page.locator('a[href="'+long+'"]').click()
+    assert(await page.getByText('Unsolicited Advice for YC Founders').isVisible())
+    await page.locator('.back').click()
+    await page.close()
+  }
+  console.log('No-JS, focus order, keyboard toggle, refresh, back and forward passed.')
+  {
+    const page = await browser.newPage({viewport:{width:320,height:660},reducedMotion:'reduce',timezoneId:'Asia/Tokyo'})
+    await page.clock.install({time:new Date('2026-06-21T19:30:00Z')})
+    await open(page,home)
+    assert.equal(await page.locator('#disc').isVisible(),false)
+    await page.locator('#bay').scrollIntoViewIfNeeded()
+    for (const [when,day] of [
+      ['2026-06-21T19:30:00Z',true], ['2026-06-22T03:00:00Z',true],
+      ['2026-06-22T07:00:00Z',false], ['2026-12-21T14:40:00Z',false],
+      ['2026-12-21T20:00:00Z',true], ['2026-12-22T03:00:00Z',false],
+    ]) {
+      await page.clock.setFixedTime(new Date(when))
+      await page.clock.fastForward(61000)
+      await page.waitForSelector(day?'#disc':'#windows',{state:'visible',timeout:1800})
+      assert.equal(await page.locator('#disc').isVisible(),day)
+      assert.equal(await page.locator('#windows').isVisible(),!day)
+      assert(!await page.locator('#sail').isVisible())
+    }
+    await page.close()
+  }
+  console.log('SF daylight and winter time, local timezone independence and reduced motion passed.')
+} finally {
+  await browser.close()
+}
