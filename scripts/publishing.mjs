@@ -45,8 +45,8 @@ function verify(minutes, interactive) {
   assert.equal($('.meta > span').first().text(), 'By Han Wang')
   assert($('.meta').text().includes(minutes + ' min read'))
   const home = html('/')
-  assert.equal(home('.years li:first-child a').first().text(), 'A weekend project')
-  assert.equal(home('.years li:first-child a').first().attr('href'), path)
+  assert.equal(home('#writings .years a').first().text(), 'A weekend project')
+  assert.equal(home('#writings .years a').first().attr('href'), path)
   const feed = load(readFileSync(root + '/rss.xml'), { xml: true })
   const item = feed('item').first()
   assert.equal(item.find('title').text(), 'A weekend project')
@@ -55,10 +55,10 @@ function verify(minutes, interactive) {
   assert.equal(item.find('description').text().includes('Weekend fallback'), interactive)
   assert(!item.find('description').text().includes('aria-expanded'))
   assert.equal($('script').length > 2, interactive)
-  for (const page of ['/', '/interviews/', '/posts/its-not-a-race/']) {
+  for (const page of ['/', '/posts/its-not-a-race/']) {
     const el = html(page)
     assert(!el.html().includes(unique))
-    assert.equal(el('script').length, page === '/interviews/' ? 1 : 2)
+    assert.equal(el('script').length, 2)
   }
 }
 

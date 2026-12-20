@@ -40,10 +40,11 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 header, nav, .name, nav > * { display: flex; align-items: center; }
 header { flex-wrap: wrap; justify-content: space-between; gap: 8px; min-height: 24px; margin-bottom: 46px; }
-.name { position: relative; font-size: 1rem; line-height: 1.4; font-weight: 500; white-space: nowrap; }
-.name img { position: absolute; left: -29px; border-radius: 50%; }
-nav { margin: -8px -8px -8px 0; }
-nav > * { justify-content: center; width: 37px; min-height: 40px; }
+.name { gap: 9px; font-size: 1rem; line-height: 1.4; font-weight: 500; white-space: nowrap; }
+.name img { border-radius: 50%; }
+header nav { margin: -8px -8px -8px 0; }
+nav > * { justify-content: center; width: 36px; min-height: 40px; }
+header nav > * { width: 37px; }
 nav svg { fill: currentColor; }
 .rss { font-size: .857rem; width: 44px; min-width: 2.3em; white-space: nowrap; }
 #theme {
@@ -61,15 +62,14 @@ nav a:hover svg { opacity: .68; }
   :root { --gutter: 22px; }
   body { padding-top: 36px; padding-bottom: 72px; }
   header { margin-bottom: 34px; }
-  .name img { position: static; margin-right: 9px; }
-  nav > * { width: 35px; }
+  header nav > * { width: 35px; }
   .rss { width: 40px; }
 }
 @media (max-width: 355px) {
-  nav { margin-right: -9px; }
-  nav > * { width: 32px; }
+  header nav { margin-right: -9px; }
+  header nav > * { width: 32px; }
   .rss { width: 35px; }
 }
 @media (max-width: 310px) {
-  nav { margin-left: -6px; }
+  header nav { margin-left: -6px; }
 }

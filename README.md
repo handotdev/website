@@ -28,7 +28,7 @@ Use [Figure](src/components/Figure.astro) for local images and [Film](src/compon
 
 ## Edit the site
 
-- [Bio and values](src/data/home.ts) and [appearances](src/data/interviews.ts) live separately from the archive.
+- Edit the [bio and values](src/data/home.ts) and [interviews and talks](src/data/interviews.ts) separately. Appearances are grouped by year below Writings on the homepage. The former `/interviews/` address redirects to `/#interviews`.
 - [Portraits](src/assets/portraits) are square WebP crops. A post uses its publication year, e.g. `2025.webp`, or `current.webp` when missing. Only a 48px copy of that one photo is embedded. The current photo matches the LinkedIn portrait and comes from [Mintlify](https://www.mintlify.com/new/knowledge-report/full-report/han-wang.webp).
 - Dated portrait frames come from [Founders You Should Know, May 2023](https://www.youtube.com/watch?v=Om10EPJJr0U), [Scaling DevTools, August 2024](https://www.youtube.com/watch?v=JaMVGUlT3yI), [Wellfound, April 2025](https://www.youtube.com/watch?v=gaIi-4wSSUw) and [the Mintlify V2 launch film, December 2026](https://www.mintlify.com/blog/mintlify-v2).
 - The inline skyline uses [NOAA solar calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) at San Francisco’s longitude. Theme and time of day are independent.

@@ -6,6 +6,7 @@ export default defineConfig({
   site: 'https://handotdev.vercel.app',
   output: 'static',
   trailingSlash: 'always',
+  redirects: { '/interviews/': '/#interviews' },
   integrations: [mdx()],
   adapter: vercel({ imageService: false }),
   build: { inlineStylesheets: 'always' },

@@ -28,8 +28,8 @@ function draw() {
   sun.style.display = day ? 'inline' : 'none'
   if (!day) return
   const arc = sin(progress * PI)
-  const x = round(5 + 90*progress + 9*arc)
-  const y = round(19 - 17*arc**.50)
+  const x = round(6 + 112*progress + 11*arc)
+  const y = round(24 - 21*arc**.50)
   sun.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
 }
 
@@ -37,15 +37,15 @@ function idle() {
   const right = Math.random() > .5
   let step = 0
   function cross() {
-    if (step > 40) {
+    if (step > 50) {
       boat.style.display = 'none'
       return idle()
     }
-    const x = right ? 60 + step : 100 - step
-    boat.setAttribute('transform', 'translate(' + x + ' 21) scale(' + (right ? 1 : -1) + ' 1)')
+    const x = right ? 75 + step : 125 - step
+    boat.setAttribute('transform', 'translate(' + x + ' 26) scale(' + (right ? 1 : -1) + ' 1)')
     boat.style.display = ''
     step++
-    passage = setTimeout(cross, 520)
+    passage = setTimeout(cross, 420)
   }
   passage = setTimeout(cross, 45000 + Math.random()*105000)
 }

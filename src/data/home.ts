@@ -1,8 +1,8 @@
 export const bio = {
-  before: 'I live in San Francisco and run ',
+  before: 'Originally from China, immigrated to Canada, and now live in San Francisco and work on ',
   company: 'Mintlify',
   url: 'https://www.mintlify.com/',
-  after: ' with my co‑founder, Hahnbee. We gave ourselves a weekend to build the docs we’d always wanted as developers. That was in 2022.',
+  after: ', a platform to empower builders (both humans and agents alike).',
 }
 
 export const values = [

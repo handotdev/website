@@ -15,7 +15,11 @@ function fileFor(path) {
   return join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '')
 }
 const home = load(readFileSync(fileFor('/')))
-const links = home('.years a').map((_, a) => home(a).attr('href')).get()
+const links = home('#writings .years a').map((_, a) => home(a).attr('href')).get()
+assert(home('#writings + #interviews .years a').length, 'Missing interviews below writings')
+assert.equal(home('a[href="/interviews/"]').length, 0)
+assert(routes.some(r => r.src === '^/interviews/$' && r.headers?.Location === '/#interviews'),
+  'Keep the former interviews address pointing to its homepage section')
 const rss = load(readFileSync(fileFor('/rss.xml')), { xml: true })
 const items = rss('item')
 assert.equal(items.length, links.length)

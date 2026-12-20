@@ -6,7 +6,7 @@ const browser = await chromium.launch()
 const home = '/'
 const short = '/posts/its-not-a-race/'
 const long = '/posts/ycombinator/'
-const pages = [home, short, long, '/interviews/']
+const pages = [home, short, long]
 const open = (p, path) => p.goto(new URL(path, origin).href, {waitUntil: 'load'})
 
 try {
@@ -27,14 +27,18 @@ try {
         assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
         const metrics = await page.evaluate(() => {
-          const name = document.querySelector('.name')
+          const portrait = document.querySelector('.name img')
           const left = el => el.getBoundingClientRect().left
           const title = document.querySelector('main h2, main h1')
-          const link = document.querySelector('.years a')
-          return [left(name)-left(title), link && left(link)-left(title)]
+          const links = [...document.querySelectorAll('.years a')]
+          return { portrait: left(portrait) - left(title), offsets: links.map(link => left(link) - left(title)) }
         })
-        assert.equal(metrics[0], 0)
-        if (metrics[1]) assert.equal(metrics[1], width < 541 ? 60 : 86)
+        assert.equal(metrics.portrait, 0)
+        for (const offset of metrics.offsets) assert.equal(offset, width < 541 ? 60 : 86)
+        if (path === home) {
+          const bay = await page.locator('#bay').boundingBox()
+          assert.equal(bay.x + bay.width / 2, width / 2)
+        }
       }
       assert.deepEqual(errors, [])
       await page.close()
@@ -67,12 +71,12 @@ try {
     const page = await browser.newPage({colorScheme:'dark'})
     await page.route('**/api/views/',r=>r.fulfill({status:204}))
     await open(page,home)
-    for (const label of ['RSS feed','Han on X','Han on LinkedIn','Han on GitHub','Toggle dark mode']) {
+    for (const label of ['RSS feed','Toggle dark mode','Mintlify','Han on X','Han on LinkedIn','Han on GitHub']) {
       await page.keyboard.press('Tab')
-      assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),label)
+      assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label') || document.activeElement.textContent),label)
       assert.notEqual(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'none')
+      if (label === 'Toggle dark mode') await page.keyboard.press('Enter')
     }
-    await page.keyboard.press('Enter')
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
     await page.locator('a[href="'+short+'"]').click()
     await page.reload()
@@ -94,6 +98,7 @@ try {
       if (path.startsWith('/posts')) assert(await page.locator('article .prose p').count()>15)
     }
     await page.locator('a.back').click()
+    assert(await page.locator('#writings + #interviews a').first().isVisible())
     await page.locator('a[href="'+long+'"]').click()
     assert(await page.getByText('Unsolicited Advice for YC Founders').isVisible())
     await page.locator('.back').click()

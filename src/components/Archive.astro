@@ -7,15 +7,14 @@ interface Entry {
   host?: string
   format?: string
 }
-interface Props { entries: Entry[]; talks?: boolean }
-const { entries, talks } = Astro.props
+interface Props { entries: Entry[] }
+const { entries } = Astro.props
 const years = [...new Set(entries.map(entry => entry.date.slice(0, 4)))].sort().reverse()
-const Heading = talks ? 'h2' : 'h3'
 ---
 <div class="years">
   {years.map(year => (
     <section>
-      <Heading>{year}</Heading>
+      <h3>{year}</h3>
       <ul role="list">
         {entries.filter(item => item.date.startsWith(year)).map(({title, href, date, host, format}) => (
           <li>
@@ -31,7 +30,7 @@ const Heading = talks ? 'h2' : 'h3'
   .years { margin-top: 27px; }
   section { display: grid; grid-template-columns: 86px minmax(0, 1fr); }
   section + section { margin-top: 32px; }
-  .years :is(h2, h3) { font-weight: 400; font-size: .857rem; color: var(--quiet); line-height: 1.5; margin-top: 2px; }
+  h3 { font-weight: 400; font-size: .857rem; color: var(--quiet); line-height: 1.5; margin-top: 2px; }
   ul { padding: 0; list-style: none; line-height: 1.45; }
   li { text-wrap: pretty; }
   li + li { margin-top: 12px; }
