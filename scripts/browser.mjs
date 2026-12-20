@@ -59,6 +59,17 @@ try {
           assert.equal(emphasis, await page.locator('main h2').first().evaluate(el => getComputedStyle(el).fontWeight))
           const beliefs = page.locator('#beliefs li')
           assert(await beliefs.count() > 0)
+          const markers = beliefs.locator('> svg[aria-hidden="true"]')
+          assert.equal(await markers.count(), await beliefs.count())
+          const aligned = await markers.evaluateAll(marks => marks.every(mark => {
+            const item = mark.parentElement
+            const box = mark.getBoundingClientRect()
+            const firstLine = item.getBoundingClientRect().top + parseFloat(getComputedStyle(item).lineHeight) / 2
+            return mark.querySelectorAll('circle').length === 4 &&
+              box.left === item.parentElement.getBoundingClientRect().left &&
+              Math.abs(box.top + box.height / 2 - firstLine) < 0.1
+          }))
+          assert(aligned, 'The four dots must align with the first line of each belief')
           for (const [lead, detail] of await beliefs.evaluateAll(items => items.map(item => [
             getComputedStyle(item.querySelector('strong')).fontWeight, getComputedStyle(item).fontWeight,
           ]))) {

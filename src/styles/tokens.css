@@ -12,6 +12,8 @@
   --page-bottom: 96px;
   --header-gap: 46px;
   --year-column: 86px;
+  --list-indent: 20px;
+  --list-marker-size: 12px;
 
   --text-small: .857rem;
   --text-title: 1.286rem;

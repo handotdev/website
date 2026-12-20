@@ -1,0 +1,38 @@
+---
+interface Props {
+  items: {
+    lead: string
+    link?: { text: string; href: string }
+    detail: string
+  }[]
+}
+const { items } = Astro.props
+---
+<ul role="list">
+  {items.map(({ lead, link, detail }) => (
+    <li>
+      <svg aria-hidden="true" viewBox="0 0 12 12" fill="currentColor">
+        <circle cx="5" cy="3" r=".86" />
+        <circle cx="2" cy="6" r=".86" />
+        <circle cx="8" cy="6" r=".86" />
+        <circle cx="5" cy="9" r=".86" />
+      </svg>
+      <strong class="list-lead">{lead}{link && <> <a class="inline-link" href={link.href}>{link.text}</a></>}.</strong> {detail}
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; padding: 0; padding-inline-start: var(--list-indent); text-wrap: pretty; }
+  li { position: relative; }
+  li + li { margin-top: var(--space-item); }
+  svg {
+    position: absolute;
+    display: block;
+    width: var(--list-marker-size);
+    height: var(--list-marker-size);
+    inset-inline-start: calc(-1 * var(--list-indent));
+    top: calc((1lh - var(--list-marker-size)) / 2);
+    color: var(--quiet);
+    pointer-events: none;
+  }
+</style>
