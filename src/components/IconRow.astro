@@ -20,11 +20,12 @@ const { label, placement } = Astro.props
     justify-content: center;
     width: var(--control-width);
     min-height: var(--control-height);
+    color: var(--quiet);
   }
+  nav > :global(:is(a, button):is(:hover, :focus-visible)) { color: var(--ink); }
   nav :global(svg) {
     width: var(--glyph-size, var(--icon-size));
     height: var(--glyph-size, var(--icon-size));
     fill: currentColor;
   }
-  nav :global(a:hover svg) { opacity: .68; }
 </style>

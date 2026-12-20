@@ -2,6 +2,7 @@
 :root {
   --paper: #fdfdfc;
   --ink: #292824;
+  --ink-title: #080808;
   --quiet: #716f68;
   color-scheme: light;
 
@@ -16,6 +17,7 @@
   --text-title: 1.286rem;
   --weight-medium: 500;
   --weight-heading: 600;
+  --weight-title: 700;
 
   --space-item: 7px;
   --space-heading: 10px;
@@ -25,8 +27,8 @@
   --space-section: 32px;
   --space-major: 48px;
 
-  --portrait-size: 16px;
-  --portrait-gap: 13px;
+  --portrait-size: 24px;
+  --portrait-gap: 12px;
   --icon-size: 14px;
   --social-icon: 12px;
   --control-height: 40px;
@@ -35,6 +37,7 @@
 :root[data-theme="dark"] {
   --paper: #121213;
   --ink: #deddd8;
+  --ink-title: #fff;
   --quiet: #97958f;
   color-scheme: dark;
 }
@@ -42,6 +45,7 @@
   :root:not([data-theme]) {
     --paper: #121213;
     --ink: #deddd8;
+    --ink-title: #fff;
     --quiet: #97958f;
     color-scheme: dark;
   }

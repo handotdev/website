@@ -27,7 +27,8 @@ const page = new URL(Astro.url.pathname, Astro.site)
     <meta name="author" content={author} />
     <link rel="canonical" href={source || page} />
     <link rel="alternate" type="application/rss+xml" title="Han Wang" href="/rss.xml" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:site_name" content="Han Wang" />
     <meta property="og:type" content={published ? 'article' : 'website'} />
     <meta property="og:url" content={page} />

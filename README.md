@@ -29,7 +29,8 @@ Use [Figure](src/components/Figure.astro) for local images and [Film](src/compon
 ## Edit the site
 
 - Edit the [bio and values](src/data/home.ts) and [interviews and talks](src/data/interviews.ts) separately. Appearances are grouped by year below Writings on the homepage. The former `/interviews/` address redirects to `/#interviews`.
-- Replace [portrait.webp](src/assets/portrait.webp) with a square WebP to update the portrait everywhere. Each page embeds the same 48px copy. The current photo matches the LinkedIn portrait and comes from [Mintlify](https://www.mintlify.com/new/knowledge-report/full-report/han-wang.webp).
+- Replace [portrait.webp](src/assets/portrait.webp) with a square WebP to update the portrait everywhere. Each page displays the same 72px copy at 24px. The current photo matches the LinkedIn portrait and comes from [Mintlify](https://www.mintlify.com/new/knowledge-report/full-report/han-wang.webp).
+- [The favicon source](src/assets/github-avatar.png) is the original [GitHub avatar](https://avatars.githubusercontent.com/u/44352119?v=4). The [build-time crop](src/lib/favicon.ts) preserves the white circle in both themes and makes the corners transparent. If the source changes, check the crop against its white rim. The PNG, ICO and touch icon are generated locally.
 - The inline skyline uses [NOAA solar calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) at San Francisco’s longitude. Theme and time of day are independent.
 - To switch addresses later, add han.dev in this project’s Vercel Domains settings, follow Vercel’s verification and DNS instructions when ready, and change only `site` in [astro.config.mjs](astro.config.mjs) to `https://han.dev`. Push and check the feed and counter on the primary address. Cross-post canonicals stay on Mintlify.
 
@@ -38,8 +39,8 @@ Use [Figure](src/components/Figure.astro) for local images and [Film](src/compon
 Use [tokens.css](src/styles/tokens.css) for shared color, type, spacing, page dimensions and control sizes. [base.css](src/styles/base.css) sets the column, typography, focus treatment and section rhythm. Components own their layout. Keep visual changes in these shared rules so current and future pages inherit them.
 
 - [Shell](src/components/Shell.astro) renders the same [Header](src/components/Header.astro) everywhere. The name aligns with the column on desktop, with the portrait hanging to its left. On phones the portrait comes inline. The name links home on interior pages.
-- [IconRow](src/components/IconRow.astro) gives both rows the same tap targets. The header contains RSS and theme controls. Only the homepage uses [SocialLinks](src/components/SocialLinks.astro), in a content row below the bio.
-- Use `--space-related` for controls attached to prose, `--space-section` between ordinary sections and `--space-major` for archives and the skyline. [Archive](src/components/Archive.astro) handles year columns and heading placement for both lists.
+- [IconRow](src/components/IconRow.astro) gives both rows the same tap targets and colors. Controls use `--quiet` at rest and `--ink` on hover and keyboard focus. The header contains RSS and theme controls. Only the homepage uses [SocialLinks](src/components/SocialLinks.astro), in a content row below the bio.
+- Use `--space-related` for controls attached to prose, `--space-section` between ordinary sections and `--space-major` for archives and the skyline. [Archive](src/components/Archive.astro) uses `--ink-title` and `--weight-title` for links. It keeps the same `--space-compact` gap between entries across all years.
 - [Article styles](src/styles/article.css) use the same type and spacing scale. New posts inherit the header and typography automatically.
 
 ## Local checks

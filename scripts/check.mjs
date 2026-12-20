@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { strict as assert } from 'node:assert'
 import { load } from 'cheerio'
+import sharp from 'sharp'
 
 const output = resolve('.vercel/output')
 const root = join(output, 'static')
@@ -15,6 +16,18 @@ function fileFor(path) {
   return join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '')
 }
 const home = load(readFileSync(fileFor('/')))
+for (const [path, size] of [['/favicon.png', 64], ['/apple-touch-icon.png', 180]]) {
+  const { data, info } = await sharp(fileFor(path)).raw().toBuffer({ resolveWithObject: true })
+  assert.deepEqual([info.width, info.height, info.channels], [size, size, 4])
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const radius = Math.hypot(x + .5 - size / 2, y + .5 - size / 2)
+      const alpha = data[(y * size + x) * 4 + 3]
+      if (radius > size / 2 + 1) assert.equal(alpha, 0, 'Opaque favicon corner')
+      if (radius < size / 2 - 1) assert.equal(alpha, 255, 'Transparent favicon interior')
+    }
+  }
+}
 const portrait = home('header .name img').attr('src')
 assert(portrait?.startsWith('data:image/webp;base64,'), 'Missing inline portrait')
 const controls = home('header nav').html()
@@ -36,6 +49,9 @@ assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length)
 for (const file of files) {
   const html = readFileSync(join(root, file))
   const $ = load(html)
+  assert.equal($('link[rel="icon"]').length, 1)
+  assert.equal($('link[rel="icon"]:not([media])').attr('href'), '/favicon.png')
+  assert.equal($('link[rel="apple-touch-icon"]').attr('href'), '/apple-touch-icon.png')
   assert.equal($('header .name img').attr('src'), portrait, 'Inconsistent portrait in ' + file)
   assert.equal($('header nav').html(), controls, 'Inconsistent header controls in ' + file)
   assert.equal($('header .name').text(), home('header .name').text())

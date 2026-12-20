@@ -3,12 +3,12 @@ import sharp from 'sharp'
 import IconRow from './IconRow.astro'
 
 const home = Astro.url.pathname === '/'
-const bytes = await sharp('src/assets/portrait.webp').resize(48, 48).webp({ quality: 84 }).toBuffer()
+const bytes = await sharp('src/assets/portrait.webp').resize(72, 72).webp({ quality: 84 }).toBuffer()
 const portrait = 'data:image/webp;base64,' + bytes.toString('base64')
 const Name = home ? 'h1' : 'a'
 ---
 <header>
-  <Name class="name" href={home ? undefined : '/'}><img src={portrait} alt="" width="16" height="16" />Han Wang</Name>
+  <Name class="name" href={home ? undefined : '/'}><img src={portrait} alt="" width="24" height="24" />Han Wang</Name>
   <IconRow placement="header" label="Links and appearance">
     <a href="/rss.xml" aria-label="RSS feed" title="RSS feed">
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -53,12 +53,10 @@ const Name = home ? 'h1' : 'a'
   }
   #theme {
     background: none;
-    color: var(--quiet);
     border: none;
     padding: 0;
     cursor: pointer;
   }
-  #theme:hover { color: var(--ink); }
   :global(:root:not([data-theme])) #theme,
   :global([data-theme="light"]) .sun,
   :global([data-theme="dark"]) .moon { display: none; }

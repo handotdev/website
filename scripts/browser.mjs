@@ -52,6 +52,19 @@ try {
         assert.equal(metrics.portrait, width <= 540 ? 0 : -metrics.inset)
         for (const offset of metrics.offsets) assert.equal(offset, metrics.yearColumn)
         if (path === home) {
+          const entries = await page.locator('.years').evaluateAll(lists => lists.flatMap(list => {
+            const items = [...list.querySelectorAll('li')]
+            return items.map((item, index) => {
+              const title = getComputedStyle(item.querySelector('a'))
+              const gap = index ? item.getBoundingClientRect().top - items[index-1].getBoundingClientRect().bottom : null
+              return { gap, color: title.color, weight: Number(title.fontWeight) }
+            })
+          }))
+          for (const entry of entries) {
+            if (entry.gap !== null) assert.equal(entry.gap, 12, 'Archive spacing changed at a year boundary')
+            assert.equal(entry.color, mode === 'light' ? 'rgb(8, 8, 8)' : 'rgb(255, 255, 255)')
+            assert.equal(entry.weight, 700)
+          }
           const gaps = await page.evaluate(() => {
             const rect = selector => document.querySelector(selector).getBoundingClientRect()
             const profiles = rect('main nav')
@@ -65,6 +78,19 @@ try {
           assert.deepEqual(gaps, [16, 32, 48, 48])
           const bay = await page.locator('#bay').boundingBox()
           assert.equal(bay.x + bay.width / 2, width / 2)
+          if (width === 1440) {
+            const icons = page.locator('nav > :is(a, button)')
+            const color = icon => icon.evaluate(el => getComputedStyle(el.querySelector('svg')).color)
+            const quiet = await color(page.locator('#theme'))
+            const ink = await page.locator('body').evaluate(el => getComputedStyle(el).color)
+            assert.notEqual(quiet, ink)
+            for (const icon of await icons.all()) {
+              assert.equal(await color(icon), quiet)
+              await icon.hover()
+              assert.equal(await color(icon), ink)
+            }
+            await page.mouse.move(0, 0)
+          }
         }
       }
       assert.deepEqual(errors, [])

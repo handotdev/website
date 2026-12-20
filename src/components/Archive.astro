@@ -33,10 +33,10 @@ const years = [...new Set(entries.map(entry => entry.date.slice(0, 4)))].sort().
   .archive { margin-top: var(--space-major); scroll-margin-top: 36px; }
   .years { margin-top: 27px; }
   .years > section { display: grid; grid-template-columns: var(--year-column) minmax(0, 1fr); }
-  .years > section + section { margin-top: var(--space-section); }
+  .years > section + section, li + li { margin-top: var(--space-compact); }
   h3 { font-weight: 400; font-size: var(--text-small); color: var(--quiet); line-height: 1.5; margin-top: 2px; }
   ul { padding: 0; list-style: none; line-height: 1.45; }
-  li { text-wrap: pretty; }
-  li + li { margin-top: var(--space-compact); }
+  li { text-wrap: balance; }
+  a { color: var(--ink-title); font-weight: var(--weight-title); }
   span, time { display: block; color: var(--quiet); font-size: .8rem; line-height: 1.45; margin-top: 3px; }
 </style>
