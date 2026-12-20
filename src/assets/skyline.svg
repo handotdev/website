@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="bay" width="125" height="30" viewBox="0 0 125 30" aria-hidden="true"
+     fill="currentColor" shape-rendering="crispEdges">
+  <defs>
+    <clipPath id="sky"><rect width="125" height="24" /></clipPath>
+    <path id="cable" d="M101 7h-1v1h-1v1h-1v1h-1v1h-2v1h-2v1h-2v1h-3v1h-4v1h-7v1h7v-1h4v-1h3v-1h2v-1h2v-1h2v-1h1v-1h1v-1h1v-1h1Z"/>
+  </defs>
+  <g clip-path="url(#sky)">
+    <path id="disc" opacity=".44" transform="translate(80 5)" d="M-1-2h3v1h1v3H2v1h-3V2h-1v-3h1Z" />
+  </g>
+  <path opacity=".44" d="M0 24V21H4V19H9V17H14V19H20V14H25V20H31V15H35V11H39V17H50V14H55V20H60V15H67V12H70V16H74V20H79V21H84V24Z"/>
+  <path d="M2 24V22H7V20H12V16H16V21H20V19H23V15H25V10H26V4H27V10H28V15H30V19H32V16H36V21H39V10H40V9H44V10H45V17H47V14H51V20H54V8H55V5H56V3H60V5H61V8H62V21H65V17H70V21H73V20H76V22H81V24Z"/>
+  <use href="#cable" />
+  <use href="#cable" transform="translate(204 0) scale(-1 1)" />
+  <path d="M75 20h50v1H75zM101 7h2v17h-2zM100 6h4v2h-4z"/>
+  <path opacity=".44" d="M85 16h1v4h-1zM92 14h1v6h-1zM97 11h1v9h-1zM106 11h1v9h-1zM111 14h1v6h-1zM118 16h1v4h-1z"/>
+  <path opacity=".44" d="M0 25h19v1H0zM22 25h19v1H22zM44 25h27v1H44zM79 25h12v1H79zM97 25h12v1H97zM117 25h8v1h-8zM10 28h5v1h-5zM26 28h6v1h-6zM54 28h9v1h-9zM74 28h4v1h-4zM101 28h4v1h-4z"/>
+  <path id="windows" style="display:none" fill="var(--paper)" d="M26 15h1v1h-1zM40 12h1v1h-1zM43 19h1v1h-1zM49 16h1v1h-1zM56 10h1v1h-1zM60 14h1v1h-1zM58 19h1v1h-1zM66 20h1v1h-1z" />
+  <path id="sail" opacity=".52" style="display:none" d="M-2 0h5v1h-5zM-1-5h1v4h-1zM0-3h1v2H0zM1-2h1v1H1z" />
+</svg>
