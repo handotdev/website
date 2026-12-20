@@ -77,13 +77,6 @@ export const interviews = [
     format: 'Interview',
   },
   {
-    date: '2024-09-04',
-    title: 'Han Wang from Mintlify',
-    href: 'https://www.youtube.com/watch?v=vGPpaTpTOdA',
-    host: 'The Highlight',
-    format: 'Podcast',
-  },
-  {
     date: '2024-08-01',
     title: 'Great documentation with Han Wang from Mintlify',
     href: 'https://scalingdevtools.com/podcast/episodes/great-documentation-with-han-wang-from-mintlify',
