@@ -12,7 +12,7 @@ export const beliefs = [
   },
   {
     lead: 'Smaller teams are better',
-    detail: 'Higher talent density, faster decisions, fewer meetings.',
+    detail: 'Aim for higher talent density, faster decisions, fewer meetings.',
   },
   {
     lead: 'Speed matters',
