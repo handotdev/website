@@ -45,7 +45,7 @@ Use [tokens.css](src/styles/tokens.css) for shared color, type, spacing, page di
 - [Shell](src/components/Shell.astro) renders the same [Header](src/components/Header.astro) everywhere. The name aligns with the column on desktop, with the portrait hanging to its left. On phones the portrait comes inline. The name links home on interior pages.
 - [IconRow](src/components/IconRow.astro) gives both rows the same tap targets and colors. Controls use `--quiet` at rest and `--ink` on hover and keyboard focus. The header contains RSS and theme controls. Only the homepage uses [SocialLinks](src/components/SocialLinks.astro), in a content row below the bio.
 - All top-level homepage sections use `--space-section-heading` between the heading and its content. Opening phrases use `.list-lead` for medium emphasis between body text and headings.
-- Use `--space-related` for controls attached to prose, `--space-section` between ordinary sections and `--space-major` for archives and the skyline. [Archive](src/components/Archive.astro) uses `--ink-title` and `--weight-title` for links. It keeps the same `--space-compact` gap between entries across all years.
+- Use `--space-related` for controls attached to prose, `--space-section` between ordinary sections, `--space-major` for archives and `--space-footer` above the skyline. [Archive](src/components/Archive.astro) uses `--ink-title` and `--weight-title` for links. It keeps the same `--space-compact` gap between entries across all years.
 - [Article styles](src/styles/article.css) use the same type and spacing scale. New posts inherit the header and typography automatically.
 
 ## Local checks

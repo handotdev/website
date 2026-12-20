@@ -95,7 +95,7 @@ try {
               rect('#bay').top - rect('#interviews').bottom,
             ]
           })
-          assert.deepEqual(gaps, [16, 32, 48, 48])
+          assert.deepEqual(gaps, [16, 32, 48, 64])
           const bay = await page.locator('#bay').boundingBox()
           assert.equal(bay.x + bay.width / 2, width / 2)
           if (width === 1440) {
