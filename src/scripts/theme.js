@@ -3,6 +3,7 @@ const system = matchMedia('(prefers-color-scheme: dark)')
 let choice
 function update() {
   root.dataset.theme = choice || (system.matches ? 'dark' : 'light')
+  document.getElementById('theme')?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'))
 }
 function restore() {
   try {
@@ -12,6 +13,7 @@ function restore() {
   update()
 }
 restore()
+document.addEventListener('DOMContentLoaded', update)
 system.addEventListener('change', update)
 addEventListener('storage', restore)
 addEventListener('pageshow', restore)

@@ -29,7 +29,7 @@ function draw() {
   if (!day) return
   const arc = sin(progress * PI)
   const x = round(5 + 90*progress + 9*arc)
-  const y = round(19 - 17*arc)
+  const y = round(19 - 17*arc**.50)
   sun.setAttribute('transform', 'translate(' + x + ' ' + y + ')')
 }
 

@@ -4,7 +4,7 @@ import { total } from '../../lib/counter'
 
 export const prerender = false
 
-const bot = /bot|spider|crawler|slurp|facebookexternalhit|preview|headless|lighthouse|pagespeed|monitor|curl|wget|python|whatsapp|archiver|embedly|unfurl|prerender|vercel-screenshot/i
+const bot = /bot|spider|crawler|slurp|facebookexternalhit|preview|headless|lighthouse|pagespeed|monitor|curl|wget|python|whatsapp|archiver|googleother|google-inspectiontool|chatgpt-user|perplexity-user|claude-user|embedly|unfurl|prerender|vercel-screenshot/i
 const token = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const headers = { 'Cache-Control': 'private, no-store' }
 function omit() { return new Response(null, { status: 204, headers }) }

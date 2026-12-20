@@ -6,6 +6,7 @@ description: "Today we're launching Mintlify V2, rebuilt from the ground up for 
 ---
 
 import Film from '../../components/Film.astro'
+import captions from '../../assets/articles/mintlify-v2.vtt?url'
 import video from '../../assets/articles/mintlify-v2.mp4?url'
 import poster from '../../assets/articles/v2-poster.webp'
 import Figure from '../../components/Figure.astro'
@@ -15,7 +16,7 @@ Today we're launching Mintlify V2, rebuilt from the ground up for the agent era 
 
 For the people reading your docs, 9 redesigned themes bring an updated layout, navigation, and search, built with the same care for small things that made teams choose Mintlify in the first place. Every Mintlify site also loads 34% faster.
 
-<Film src={video} poster={poster} label="Han introduces Mintlify V2" />
+<Film src={video} captions={captions} poster={poster} label="Han introduces Mintlify V2" />
 
 ## Agents now read most of your docs
 

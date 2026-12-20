@@ -30,12 +30,17 @@ async function show() {
   } catch { /* Reading works offline and without storage. */ }
 }
 
+let scheduled = false
 function afterPaint() {
-  if (document.visibilityState === 'visible' && !document.prerendering) {
+  if (scheduled || document.visibilityState !== 'visible' || document.prerendering) return
+  scheduled = true
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    scheduled = false
+    if (document.visibilityState !== 'visible') return
     document.removeEventListener('visibilitychange', afterPaint)
     document.removeEventListener('prerenderingchange', afterPaint)
-    requestAnimationFrame(() => requestAnimationFrame(show))
-  }
+    show()
+  }))
 }
 document.addEventListener('visibilitychange', afterPaint)
 document.addEventListener('prerenderingchange', afterPaint)
