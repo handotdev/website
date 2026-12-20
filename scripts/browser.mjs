@@ -44,6 +44,7 @@ try {
             portraitSize: [portrait.width, portrait.height],
             inset: px('--portrait-size') + px('--portrait-gap'),
             yearColumn: px('--year-column'),
+            mediumWeight: Number(styles.getPropertyValue('--weight-medium')),
             offsets: links.map(link => left(link) - left(title)),
           }
         })
@@ -61,7 +62,8 @@ try {
           for (const [lead, detail] of await beliefs.evaluateAll(items => items.map(item => [
             getComputedStyle(item.querySelector('strong')).fontWeight, getComputedStyle(item).fontWeight,
           ]))) {
-            assert.equal(lead, emphasis)
+            assert.equal(Number(lead), metrics.mediumWeight)
+            assert(Number(detail) < Number(lead) && Number(lead) < Number(emphasis))
             assert.equal(detail, '400')
           }
           const schlep = beliefs.getByRole('link', { name: 'schlep', exact: true })
@@ -80,12 +82,15 @@ try {
             assert.equal(entry.color, mode === 'light' ? 'rgb(8, 8, 8)' : 'rgb(255, 255, 255)')
             assert.equal(entry.weight, 450)
           }
+          const headingGaps = await page.locator('main > section > h2').evaluateAll(headings =>
+            headings.map(h => h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom))
+          assert.deepEqual(headingGaps, [27, 27, 27, 27])
           const gaps = await page.evaluate(() => {
             const rect = selector => document.querySelector(selector).getBoundingClientRect()
             const profiles = rect('main nav')
             return [
               profiles.top - rect('main p').bottom,
-              rect('main > section:nth-child(2)').top - profiles.bottom,
+              rect('#beliefs').top - profiles.bottom,
               rect('#interviews').top - rect('#writings').bottom,
               rect('#bay').top - rect('#interviews').bottom,
             ]

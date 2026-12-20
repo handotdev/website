@@ -24,7 +24,7 @@ const appearances = [...interviews].sort((a, b) => b.date.localeCompare(a.date))
     <ul role="list">
       {beliefs.map(({ lead, link, detail }) => (
         <li>
-          <strong>{lead}{link && <> <a class="inline-link" href={link.href}>{link.text}</a></>}.</strong> {detail}
+          <strong class="list-lead">{lead}{link && <> <a class="inline-link" href={link.href}>{link.text}</a></>}.</strong> {detail}
         </li>
       ))}
     </ul>
@@ -34,8 +34,8 @@ const appearances = [...interviews].sort((a, b) => b.date.localeCompare(a.date))
   <Skyline />
 </Shell>
 <style>
-  p { margin-top: var(--space-heading); text-wrap: balance; }
-  ul { list-style: none; padding: 0 0 0 20px; margin-top: var(--space-compact); text-wrap: pretty; }
+  p { text-wrap: balance; }
+  ul { list-style: none; padding: 0 0 0 20px; text-wrap: pretty; }
   li { position: relative; }
   li::before {
     content: '';
