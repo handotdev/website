@@ -43,6 +43,7 @@ try {
           return {
             name: left(name) - left(title),
             portrait: left(portrait) - left(title),
+            portraitSize: [portrait.width, portrait.height],
             inset: px('--portrait-size') + px('--portrait-gap'),
             yearColumn: px('--year-column'),
             offsets: links.map(link => left(link) - left(title)),
@@ -50,6 +51,7 @@ try {
         })
         assert.equal(metrics.name, 0)
         assert.equal(metrics.portrait, width <= 540 ? 0 : -metrics.inset)
+        assert.deepEqual(metrics.portraitSize, [20, 20])
         for (const offset of metrics.offsets) assert.equal(offset, metrics.yearColumn)
         if (path === home) {
           const entries = await page.locator('.years').evaluateAll(lists => lists.flatMap(list => {
@@ -63,7 +65,7 @@ try {
           for (const entry of entries) {
             if (entry.gap !== null) assert.equal(entry.gap, 12, 'Archive spacing changed at a year boundary')
             assert.equal(entry.color, mode === 'light' ? 'rgb(8, 8, 8)' : 'rgb(255, 255, 255)')
-            assert.equal(entry.weight, 700)
+            assert.equal(entry.weight, 450)
           }
           const gaps = await page.evaluate(() => {
             const rect = selector => document.querySelector(selector).getBoundingClientRect()
