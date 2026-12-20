@@ -5,13 +5,30 @@ export const bio = {
   after: ', a place to empower humans and agents to build.',
 }
 
-export const values = [
-  'Pick people you’d still want to build for after seven pivots.',
-  'A weekend is cheap enough to spend on a hunch.',
-  'If your first customer is too busy to set it up, do it for them.',
-  'Give one person the whole problem to own.',
-  'A week after launch, look at who came back.',
-  'The first code sample in your docs is running in production somewhere.',
-  'You can be proud of something and still shut it down.',
-  'Write about the things that didn’t work while you still remember why.',
+export const beliefs = [
+  {
+    lead: 'Dream bigger',
+    detail: 'Ambition and vision are often the biggest limiting factors.',
+  },
+  {
+    lead: 'Smaller teams are better',
+    detail: 'Higher talent density, faster decisions, fewer meetings.',
+  },
+  {
+    lead: 'Speed matters',
+    detail: 'The faster you turn ideas into reality, the faster reality improves your ideas.',
+  },
+  {
+    lead: 'Bravery is scarce',
+    detail: 'In a world where building is cheap, the courage to act will become increasingly more valuable.',
+  },
+  {
+    lead: 'Embrace the',
+    link: { text: 'schlep', href: 'https://paulgraham.com/schlep.html' },
+    detail: 'Find problems that everyone wants solved but nobody wants to solve.',
+  },
+  {
+    lead: 'Keep going',
+    detail: 'Resilience is the single most important ingredient for long-term success.',
+  },
 ]

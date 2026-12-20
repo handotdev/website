@@ -56,6 +56,17 @@ try {
           assert.equal(await company.getAttribute('href'), 'https://www.mintlify.com/')
           const emphasis = await company.locator('strong').evaluate(el => getComputedStyle(el).fontWeight)
           assert.equal(emphasis, await page.locator('main h2').first().evaluate(el => getComputedStyle(el).fontWeight))
+          const beliefs = page.locator('#beliefs li')
+          assert(await beliefs.count() > 0)
+          for (const [lead, detail] of await beliefs.evaluateAll(items => items.map(item => [
+            getComputedStyle(item.querySelector('strong')).fontWeight, getComputedStyle(item).fontWeight,
+          ]))) {
+            assert.equal(lead, emphasis)
+            assert.equal(detail, '400')
+          }
+          const schlep = beliefs.getByRole('link', { name: 'schlep', exact: true })
+          assert.equal(await schlep.getAttribute('href'), 'https://paulgraham.com/schlep.html')
+          assert.equal(await schlep.evaluate(el => getComputedStyle(el).textDecorationLine), 'underline')
           const entries = await page.locator('.years').evaluateAll(lists => lists.flatMap(list => {
             const items = [...list.querySelectorAll('li')]
             return items.map((item, index) => {
@@ -128,7 +139,7 @@ try {
     const page = await browser.newPage({colorScheme:'dark'})
     await page.route('**/api/views/',r=>r.fulfill({status:204}))
     await open(page,home)
-    for (const label of ['RSS feed','Toggle dark mode','Mintlify','Han on X','Han on LinkedIn','Han on GitHub']) {
+    for (const label of ['RSS feed','Toggle dark mode','Mintlify','Han on X','Han on LinkedIn','Han on GitHub','schlep']) {
       await page.keyboard.press('Tab')
       assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label') || document.activeElement.textContent),label)
       assert.notEqual(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'none')

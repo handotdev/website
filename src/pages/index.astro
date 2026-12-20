@@ -4,7 +4,7 @@ import Archive from '../components/Archive.astro'
 import IconRow from '../components/IconRow.astro'
 import Skyline from '../components/Skyline.astro'
 import SocialLinks from '../components/SocialLinks.astro'
-import { bio, values } from '../data/home'
+import { bio, beliefs } from '../data/home'
 import { interviews } from '../data/interviews'
 import { hrefFor, publishedWritings } from '../lib/posts'
 
@@ -19,10 +19,14 @@ const appearances = [...interviews].sort((a, b) => b.date.localeCompare(a.date))
     <p>{bio.before}<a href={bio.url}><strong>{bio.company}</strong></a>{bio.after}</p>
     <IconRow placement="content" label="Social profiles"><SocialLinks /></IconRow>
   </section>
-  <section>
-    <h2>Values on builder ship</h2>
+  <section id="beliefs">
+    <h2>Some things I believe in</h2>
     <ul role="list">
-      {values.map(line => <li>{line}</li>)}
+      {beliefs.map(({ lead, link, detail }) => (
+        <li>
+          <strong>{lead}{link && <> <a class="inline-link" href={link.href}>{link.text}</a></>}.</strong> {detail}
+        </li>
+      ))}
     </ul>
   </section>
   <Archive id="writings" title="Writings" {entries} />
