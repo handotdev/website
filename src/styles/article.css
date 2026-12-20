@@ -1,6 +1,6 @@
 .meta, .credit, .prose figcaption, .prose .footnotes {
   color: var(--quiet);
-  font-size: .857rem;
+  font-size: var(--text-small);
   line-height: 1.65;
 }
 .meta {
@@ -21,21 +21,21 @@
   .meta > :nth-child(n+3) { order: 2; }
 }
 .prose { text-wrap: pretty; }
-.prose > * + * { margin-top: 20px; }
-.prose :is(h2, h3, h4) { margin: 28px 0 0; font-size: 1em; font-weight: 600; text-wrap: balance; }
-.prose :is(h2, h3, h4) + * { margin-top: 10px; }
+.prose > * + * { margin-top: var(--space-paragraph); }
+.prose :is(h2, h3, h4) { margin: 28px 0 0; font-size: 1em; font-weight: var(--weight-heading); text-wrap: balance; }
+.prose :is(h2, h3, h4) + * { margin-top: var(--space-heading); }
 .prose a, .credit a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
   text-decoration-thickness: 1px;
 }
 .prose a:hover, .credit a:hover { text-decoration-color: currentColor; }
-.prose strong { font-weight: 600; }
+.prose strong { font-weight: var(--weight-heading); }
 .prose :is(ul,ol) { padding-left: 1.5em; }
-.prose li + li, .prose li p + p, .prose li > ul { margin-top: 7px; }
+.prose li + li, .prose li p + p, .prose li > ul { margin-top: var(--space-item); }
 .prose li::marker { color: var(--quiet); }
 .prose :is(blockquote, aside) { margin-inline: 0; padding-inline-start: 18px; border-inline-start: 2px solid var(--quiet); }
-.prose :is(aside, blockquote) p + p { margin-top: 12px; }
+.prose :is(aside, blockquote) p + p { margin-top: var(--space-compact); }
 .prose :is(img, video) { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 .prose > a:has(img) { display: block; }
 .prose :is(figure, video) { margin-block: 26px; }
@@ -45,9 +45,9 @@
 .prose code { font: .92em/1.65 ui-monospace, monospace; }
 .prose pre { padding: 12px 14px; background: color-mix(in srgb, currentColor 5%, transparent); white-space: pre; }
 .prose sup { line-height: 0; }
-.prose .footnotes { margin-top: 32px; }
+.prose .footnotes { margin-top: var(--space-section); }
 .prose .footnotes h2 { margin-bottom: 8px; }
-.credit { margin-top: 32px; }
+.credit { margin-top: var(--space-section); }
 article + .back { margin-top: 36px; }
 @media (max-width: 540px) {
   .prose { font-size: 1.07143rem; line-height: 1.67; }

@@ -1,28 +1,65 @@
 ---
 import sharp from 'sharp'
-import SocialLinks from './SocialLinks.astro'
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import IconRow from './IconRow.astro'
 
-interface Props { home: boolean; year?: string }
-const { home, year } = Astro.props
-const folder = resolve('src/assets/portraits')
-const dated = resolve(folder, year + '.webp')
-const photo = year && existsSync(dated) ? dated : resolve(folder, 'current.webp')
-const bytes = await sharp(photo).resize(48, 48).webp({ quality: 84 }).toBuffer()
+const home = Astro.url.pathname === '/'
+const bytes = await sharp('src/assets/portrait.webp').resize(48, 48).webp({ quality: 84 }).toBuffer()
 const portrait = 'data:image/webp;base64,' + bytes.toString('base64')
 const Name = home ? 'h1' : 'a'
 ---
 <header>
   <Name class="name" href={home ? undefined : '/'}><img src={portrait} alt="" width="16" height="16" />Han Wang</Name>
-  <nav aria-label="Links and appearance">
-    <a class="rss" href="/rss.xml" aria-label="RSS feed">RSS</a>
-    {!home && <SocialLinks />}
+  <IconRow placement="header" label="Links and appearance">
+    <a href="/rss.xml" aria-label="RSS feed" title="RSS feed">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="3.25" cy="12.75" r="1.65"/>
+        <path d="M2.5 7.5a6 6 0 0 1 6 6M2.5 2.5a11 11 0 0 1 11 11"
+              fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+    </a>
     <button id="theme" type="button" aria-label="Toggle dark mode">
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
         <path class="moon" d="M7 1.6A6.5 6.5 0 1 0 14.4 10 6 6 0 0 1 7 1.6Z"/>
         <g class="sun"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8 13 13M13 3l-1.2 1.2M4.2 11.8 3 13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></g>
       </svg>
     </button>
-  </nav>
+  </IconRow>
 </header>
+<style>
+  header, .name { display: flex; align-items: center; }
+  header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 24px;
+    margin-bottom: var(--header-gap);
+  }
+  .name {
+    position: relative;
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .name img {
+    position: absolute;
+    left: calc(-1 * (var(--portrait-size) + var(--portrait-gap)));
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    border-radius: 50%;
+  }
+  @media (max-width: 540px) {
+    .name img { position: static; margin-right: var(--portrait-gap); }
+  }
+  #theme {
+    background: none;
+    color: var(--quiet);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  #theme:hover { color: var(--ink); }
+  :global(:root:not([data-theme])) #theme,
+  :global([data-theme="light"]) .sun,
+  :global([data-theme="dark"]) .moon { display: none; }
+</style>

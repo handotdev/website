@@ -7,33 +7,36 @@ interface Entry {
   host?: string
   format?: string
 }
-interface Props { entries: Entry[] }
-const { entries } = Astro.props
+interface Props { id: string; title: string; entries: Entry[] }
+const { id, title, entries } = Astro.props
 const years = [...new Set(entries.map(entry => entry.date.slice(0, 4)))].sort().reverse()
 ---
-<div class="years">
-  {years.map(year => (
-    <section>
-      <h3>{year}</h3>
-      <ul role="list">
-        {entries.filter(item => item.date.startsWith(year)).map(({title, href, date, host, format}) => (
-          <li>
-            <a href={href}>{title}</a>
-            {host ? <span>{host} · {format}</span> : <time datetime={date}>{displayDate(date)}</time>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
-</div>
+<section class="archive" id={id}>
+  <h2>{title}</h2>
+  <div class="years">
+    {years.map(year => (
+      <section>
+        <h3>{year}</h3>
+        <ul role="list">
+          {entries.filter(item => item.date.startsWith(year)).map(({title, href, date, host, format}) => (
+            <li>
+              <a href={href}>{title}</a>
+              {host ? <span>{host} · {format}</span> : <time datetime={date}>{displayDate(date)}</time>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</section>
 <style>
+  .archive { margin-top: var(--space-major); scroll-margin-top: 36px; }
   .years { margin-top: 27px; }
-  section { display: grid; grid-template-columns: 86px minmax(0, 1fr); }
-  section + section { margin-top: 32px; }
-  h3 { font-weight: 400; font-size: .857rem; color: var(--quiet); line-height: 1.5; margin-top: 2px; }
+  .years > section { display: grid; grid-template-columns: var(--year-column) minmax(0, 1fr); }
+  .years > section + section { margin-top: var(--space-section); }
+  h3 { font-weight: 400; font-size: var(--text-small); color: var(--quiet); line-height: 1.5; margin-top: 2px; }
   ul { padding: 0; list-style: none; line-height: 1.45; }
   li { text-wrap: pretty; }
-  li + li { margin-top: 12px; }
+  li + li { margin-top: var(--space-compact); }
   span, time { display: block; color: var(--quiet); font-size: .8rem; line-height: 1.45; margin-top: 3px; }
-  @media (max-width: 540px) { section { grid-template-columns: 60px minmax(0, 1fr); } }
 </style>

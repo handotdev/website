@@ -15,6 +15,13 @@ function fileFor(path) {
   return join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '')
 }
 const home = load(readFileSync(fileFor('/')))
+const portrait = home('header .name img').attr('src')
+assert(portrait?.startsWith('data:image/webp;base64,'), 'Missing inline portrait')
+const controls = home('header nav').html()
+assert.equal(home('header nav > *').length, 2, 'Only RSS and the theme toggle belong in the header')
+assert.equal(home('header nav a[href="/rss.xml"][aria-label="RSS feed"] svg').length, 1)
+assert.equal(home('header nav button#theme').length, 1)
+assert.equal(home('main nav[aria-label="Social profiles"] a').length, 3)
 const links = home('#writings .years a').map((_, a) => home(a).attr('href')).get()
 assert(home('#writings + #interviews .years a').length, 'Missing interviews below writings')
 assert.equal(home('a[href="/interviews/"]').length, 0)
@@ -29,6 +36,9 @@ assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length)
 for (const file of files) {
   const html = readFileSync(join(root, file))
   const $ = load(html)
+  assert.equal($('header .name img').attr('src'), portrait, 'Inconsistent portrait in ' + file)
+  assert.equal($('header nav').html(), controls, 'Inconsistent header controls in ' + file)
+  assert.equal($('header .name').text(), home('header .name').text())
   const page = '/' + file.replace(/index\.html$/, '')
   const url = new URL(page, rss('channel > link').text())
   for (const anchor of $('a[href],link[rel="alternate"]')) {

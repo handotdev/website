@@ -14,6 +14,7 @@ try {
     for (const mode of ['light', 'dark']) {
       const page = await browser.newPage({ viewport:{width, height: 844}, colorScheme: mode })
       const errors = []
+      let homeHeader
       page.on('pageerror', e => errors.push(e))
       await page.route('**/api/views/', r => r.fulfill({json:{views:1284}}))
       for (const path of pages) {
@@ -26,16 +27,42 @@ try {
         }
         assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+        // Include the hanging portrait and the full icon targets outside the header box.
+        const headerBox = await page.locator('header').boundingBox()
+        const header = await page.screenshot({ clip: { x: 0, y: 0, width, height: headerBox.y + headerBox.height + 12 } })
+        if (path === home) homeHeader = header
+        else assert(header.equals(homeHeader), 'Header differs on ' + path + ' at ' + width + 'px in ' + mode)
         const metrics = await page.evaluate(() => {
-          const portrait = document.querySelector('.name img')
+          const styles = getComputedStyle(document.documentElement)
+          const px = token => parseFloat(styles.getPropertyValue(token))
+          const name = document.querySelector('.name')
+          const portrait = name.querySelector('img')
           const left = el => el.getBoundingClientRect().left
           const title = document.querySelector('main h2, main h1')
           const links = [...document.querySelectorAll('.years a')]
-          return { portrait: left(portrait) - left(title), offsets: links.map(link => left(link) - left(title)) }
+          return {
+            name: left(name) - left(title),
+            portrait: left(portrait) - left(title),
+            inset: px('--portrait-size') + px('--portrait-gap'),
+            yearColumn: px('--year-column'),
+            offsets: links.map(link => left(link) - left(title)),
+          }
         })
-        assert.equal(metrics.portrait, 0)
-        for (const offset of metrics.offsets) assert.equal(offset, width < 541 ? 60 : 86)
+        assert.equal(metrics.name, 0)
+        assert.equal(metrics.portrait, width <= 540 ? 0 : -metrics.inset)
+        for (const offset of metrics.offsets) assert.equal(offset, metrics.yearColumn)
         if (path === home) {
+          const gaps = await page.evaluate(() => {
+            const rect = selector => document.querySelector(selector).getBoundingClientRect()
+            const profiles = rect('main nav')
+            return [
+              profiles.top - rect('main p').bottom,
+              rect('main > section:nth-child(2)').top - profiles.bottom,
+              rect('#interviews').top - rect('#writings').bottom,
+              rect('#bay').top - rect('#interviews').bottom,
+            ]
+          })
+          assert.deepEqual(gaps, [16, 32, 48, 48])
           const bay = await page.locator('#bay').boundingBox()
           assert.equal(bay.x + bay.width / 2, width / 2)
         }

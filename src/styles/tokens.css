@@ -1,0 +1,58 @@
+/* Shared dimensions and colors. Body text and its headings use 1rem. */
+:root {
+  --paper: #fdfdfc;
+  --ink: #292824;
+  --quiet: #716f68;
+  color-scheme: light;
+
+  --measure: 432px;
+  --gutter: 24px;
+  --page-top: 72px;
+  --page-bottom: 96px;
+  --header-gap: 46px;
+  --year-column: 86px;
+
+  --text-small: .857rem;
+  --text-title: 1.286rem;
+  --weight-medium: 500;
+  --weight-heading: 600;
+
+  --space-item: 7px;
+  --space-heading: 10px;
+  --space-compact: 12px;
+  --space-related: 16px;
+  --space-paragraph: 20px;
+  --space-section: 32px;
+  --space-major: 48px;
+
+  --portrait-size: 16px;
+  --portrait-gap: 13px;
+  --icon-size: 14px;
+  --social-icon: 12px;
+  --control-height: 40px;
+  --control-width: 36px;
+}
+:root[data-theme="dark"] {
+  --paper: #121213;
+  --ink: #deddd8;
+  --quiet: #97958f;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #121213;
+    --ink: #deddd8;
+    --quiet: #97958f;
+    color-scheme: dark;
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    --gutter: 22px;
+    --page-top: 36px;
+    --page-bottom: 72px;
+    --header-gap: 34px;
+    --year-column: 60px;
+    --portrait-gap: 9px;
+  }
+}

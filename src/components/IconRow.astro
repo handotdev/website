@@ -1,0 +1,30 @@
+---
+interface Props {
+  label: string
+  placement: 'header' | 'content'
+}
+const { label, placement } = Astro.props
+---
+<nav class={placement} aria-label={label}><slot /></nav>
+<style>
+  nav { display: flex; align-items: center; }
+  .header { margin: -8px -8px -8px 0; }
+  /* Align the first glyph to the text edge while keeping the full hit area. */
+  .content {
+    margin-top: var(--space-related);
+    margin-inline-start: calc((var(--social-icon) - var(--control-width)) / 2);
+  }
+  nav > :global(*) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-width);
+    min-height: var(--control-height);
+  }
+  nav :global(svg) {
+    width: var(--glyph-size, var(--icon-size));
+    height: var(--glyph-size, var(--icon-size));
+    fill: currentColor;
+  }
+  nav :global(a:hover svg) { opacity: .68; }
+</style>
