@@ -6,10 +6,10 @@ import Skyline from '../components/Skyline.astro'
 import SocialLinks from '../components/SocialLinks.astro'
 import { bio, values } from '../data/home'
 import { interviews } from '../data/interviews'
-import { pathFor, publishedPosts } from '../lib/posts'
+import { hrefFor, publishedWritings } from '../lib/posts'
 
-const entries = (await publishedPosts()).map(({ id, data }) => ({
-  title: data.title, date: data.published, href: pathFor(id),
+const entries = (await publishedWritings()).map(entry => ({
+  title: entry.data.title, date: entry.data.published, href: hrefFor(entry),
 }))
 const appearances = [...interviews].sort((a, b) => b.date.localeCompare(a.date))
 ---

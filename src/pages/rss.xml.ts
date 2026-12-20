@@ -3,7 +3,7 @@ import { loadRenderers } from 'astro:container'
 import type { APIRoute } from 'astro'
 import { render } from 'astro:content'
 import { experimental_AstroContainer as Container } from 'astro/container'
-import { pathFor, publishedPosts } from '../lib/posts'
+import { hrefFor, publishedWritings } from '../lib/posts'
 import { feedBody } from '../lib/prose'
 
 function escape(text: string) {
@@ -12,15 +12,17 @@ function escape(text: string) {
 
 export const GET: APIRoute = async ({ site }) => {
   const container = await Container.create({ renderers: await loadRenderers([getContainerRenderer()]) })
-  const items = await Promise.all((await publishedPosts()).map(async entry => {
+  const items = await Promise.all((await publishedWritings()).map(async entry => {
     const { id, data } = entry
-    const url = new URL(pathFor(id), site)
-    const { Content } = await render(entry)
-    const html = await container.renderToString(Content)
-    const text = feedBody(html, url)
+    const url = new URL(hrefFor(entry), site)
+    let text = escape(data.description ?? data.title)
+    if (!data.external) {
+      const { Content } = await render(entry)
+      text = feedBody(await container.renderToString(Content), url)
+    }
     return `<item>
       <title>${escape(data.title)}</title>
-      <link>${url}</link>
+      <link>${escape(url.href)}</link>
       <guid isPermaLink="false">han-wang:posts:${id}</guid>
       <pubDate>${new Date(data.published).toUTCString()}</pubDate>
       <dc:creator>${escape(data.author)}</dc:creator>

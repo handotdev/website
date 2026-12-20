@@ -36,16 +36,26 @@ assert.equal(home('header nav a[href="/rss.xml"][aria-label="RSS feed"] svg').le
 assert.equal(home('header nav button#theme').length, 1)
 assert.equal(home('main nav[aria-label="Social profiles"] a').length, 3)
 const links = home('#writings .years a').map((_, a) => home(a).attr('href')).get()
-assert(home('#writings + #interviews .years a').length, 'Missing interviews below writings')
+const appearances = home('#writings + #interviews .years a').map((_, a) => home(a).attr('href')).get()
+assert(appearances.length, 'Missing interviews below writings')
+assert.equal(new Set(appearances).size, appearances.length, 'Duplicate interview or talk')
 assert.equal(home('a[href="/interviews/"]').length, 0)
 assert(routes.some(r => r.src === '^/interviews/$' && r.headers?.Location === '/#interviews'),
   'Keep the former interviews address pointing to its homepage section')
 const rss = load(readFileSync(fileFor('/rss.xml')), { xml: true })
 const items = rss('item')
+const site = rss('channel > link').text()
 assert.equal(items.length, links.length)
-assert.deepEqual(items.map((_, node) => new URL(rss(node).find('link').text()).pathname).get(), links)
+assert.deepEqual(items.map((_, node) => rss(node).find('link').text()).get(),
+  links.map(link => new URL(link, site).href))
+assert.deepEqual(items.map((_, node) => rss(node).find('title').text()).get(),
+  home('#writings .years a').map((_, a) => home(a).text()).get())
+assert.deepEqual(items.map((_, node) => new Date(rss(node).find('pubDate').text()).toISOString().slice(0, 10)).get(),
+  home('#writings time').map((_, el) => home(el).attr('datetime')).get())
 assert.equal(new Set(items.map((_, el) => rss(el).find('guid').text()).get()).size, links.length)
-assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length)
+const external = links.filter(link => !link.startsWith('/posts/'))
+const originals = new Set(external)
+assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length - external.length)
 for (const file of files) {
   const html = readFileSync(join(root, file))
   const $ = load(html)
@@ -56,7 +66,7 @@ for (const file of files) {
   assert.equal($('header nav').html(), controls, 'Inconsistent header controls in ' + file)
   assert.equal($('header .name').text(), home('header .name').text())
   const page = '/' + file.replace(/index\.html$/, '')
-  const url = new URL(page, rss('channel > link').text())
+  const url = new URL(page, site)
   for (const anchor of $('a[href],link[rel="alternate"]')) {
     const target = new URL($(anchor).attr('href'), url)
     if (target.origin !== url.origin) continue
@@ -76,6 +86,9 @@ for (const file of files) {
     }
   }
   if (page.startsWith('/posts/')) {
+    const canonical = $('link[rel="canonical"]').attr('href')
+    assert(canonical, 'Missing canonical URL in ' + file)
+    originals.add(canonical)
     assert($('.prose').text().trim(), 'Empty article in ' + file)
     assert($('time[datetime]').length && $('.meta').text().includes('min read'))
     assert.equal($('#views').text(), '')
@@ -107,3 +120,4 @@ for (const file of files) {
   console.log(page, gzipSync(html).length, 'B HTML including', js, 'B JS (gzip)')
   assert(js <= 5 * 1024, 'Initial JS exceeds 5 KiB in ' + page)
 }
+assert.equal(originals.size, links.length, 'A writing appears more than once under the same original URL')

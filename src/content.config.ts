@@ -38,6 +38,7 @@ const posts = defineCollection({
     description: z.string().trim().min(1).optional(),
     draft: z.boolean().default(false),
     source: z.url({ protocol: /^https?$/ }).optional(),
+    external: z.url({ protocol: /^https?$/ }).optional(),
   }),
 })
 

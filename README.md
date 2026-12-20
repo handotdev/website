@@ -22,6 +22,8 @@ The whole thing started with a weekend.
 
 For plain writing, omit the import and component. Only the title and quoted calendar date are required. Keep the original date when editing. Optional fields are `author` (defaults to Han Wang), `description`, `draft`, and `source` (absolute original URL, used as the canonical and source credit). The first paragraph supplies the default description. A date alone does not schedule publication.
 
+For a piece hosted elsewhere, use [this MDX example](src/content/posts/the-future-is-proactive.mdx). Set `external` to the original URL and omit the body. Writings and RSS link directly to the original, with no local page or view counter. RSS uses the optional `description` or falls back to the title.
+
 Push to `main`. The article, archive, social tags, reading time and RSS are generated from the same MDX. The example above becomes `/posts/a-weekend-project/`. The loader validates drafts but excludes them before bundling. Keep private media under `src/assets`, imported from MDX. Everything in `public/` would be published unconditionally.
 
 Use [Figure](src/components/Figure.astro) for local images and [Film](src/components/Film.astro) for playback on demand. See [the YC essay](src/content/posts/ycombinator.mdx). A component can use a local native script and enhance visible HTML. Keep the fallback readable with scripts disabled. If adding a framework later, configure its Astro integration and feed renderer, then use a component-scoped `client:visible` island. No framework is required today.
