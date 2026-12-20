@@ -24,12 +24,12 @@
 .prose > * + * { margin-top: var(--space-paragraph); }
 .prose :is(h2, h3, h4) { margin: 28px 0 0; font-size: 1em; font-weight: var(--weight-heading); text-wrap: balance; }
 .prose :is(h2, h3, h4) + * { margin-top: var(--space-heading); }
-.prose a, .credit a {
+.prose a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
   text-decoration-thickness: 1px;
 }
-.prose a:hover, .credit a:hover { text-decoration-color: currentColor; }
+.prose a:hover { text-decoration-color: currentColor; }
 .prose strong { font-weight: var(--weight-heading); }
 .prose :is(ul,ol) { padding-left: 1.5em; }
 .prose li + li, .prose li p + p, .prose li > ul { margin-top: var(--space-item); }
@@ -47,7 +47,6 @@
 .prose sup { line-height: 0; }
 .prose .footnotes { margin-top: var(--space-section); }
 .prose .footnotes h2 { margin-bottom: 8px; }
-.credit { margin-top: var(--space-section); }
 article + .back { margin-top: 36px; }
 @media (max-width: 540px) {
   .prose { font-size: 1.07143rem; line-height: 1.67; }

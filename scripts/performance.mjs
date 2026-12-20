@@ -2,19 +2,17 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { load } from 'cheerio'
+import { pages, site } from './test-pages.mjs'
 
-const feed = load(readFileSync('.vercel/output/static/rss.xml'), { xml: true })
-const origin = process.env.ORIGIN || feed('channel > link').text()
+const origin = process.env.ORIGIN || site.href
 const output = process.env.REPORT_DIR || join(tmpdir(), 'han-performance-' + Date.now())
-const paths = ['/', '/posts/its-not-a-race/', '/posts/ycombinator/']
 const median = values => [...values].sort((a,b) => a-b)[1]
 const cli = process.env.LIGHTHOUSE_BIN
 const agent = 'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse'
 mkdirSync(output, { recursive: true })
 console.log('Reports in',output)
 
-for (const path of paths) {
+for (const path of pages) {
   const lcp = [], cls = [], tbt = []
   for (let run = 1; run <= 3; run++) {
     const report = join(output, (path.split('/')[2] || 'index') + '-' + run + '.json')

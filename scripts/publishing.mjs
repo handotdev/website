@@ -9,6 +9,12 @@ const component = 'src/components/WeekendCheck.astro'
 const path = '/posts/' + slug + '/'
 const root = '.vercel/output/static'
 const html = name => load(readFileSync(root + name + 'index.html'))
+const feedItem = () => {
+  const rss = load(readFileSync(root + '/rss.xml'), { xml: true })
+  return rss('item').filter((_, el) => rss(el).find('guid').text() === 'han-wang:posts:' + slug)
+}
+const redirect = () => JSON.parse(readFileSync('.vercel/output/config.json')).routes
+  .find(r => r.src === '^' + path + '$')
 const build = () => execFileSync('npm', ['run', 'build'], { stdio: ['ignore', 'pipe', 'inherit'] })
 const fixture = `---
 title: "A weekend project"
@@ -45,20 +51,18 @@ function verify(minutes, interactive) {
   assert.equal($('.meta > span').first().text(), 'By Han Wang')
   assert($('.meta').text().includes(minutes + ' min read'))
   const home = html('/')
-  assert.equal(home('#writings .years a').first().text(), 'A weekend project')
-  assert.equal(home('#writings .years a').first().attr('href'), path)
-  const feed = load(readFileSync(root + '/rss.xml'), { xml: true })
-  const item = feed('item').first()
+  assert.equal(home(`#writings a[href="${path}"]`).text(), 'A weekend project')
+  const item = feedItem()
+  assert.equal(item.length, 1)
   assert.equal(item.find('title').text(), 'A weekend project')
   assert.equal(new URL(item.find('link').text()).pathname, path)
   assert(item.find('description').text().includes('two days to try it'))
   assert.equal(item.find('description').text().includes('Weekend fallback'), interactive)
   assert(!item.find('description').text().includes('aria-expanded'))
   assert.equal($('script').length > 2, interactive)
-  for (const page of ['/', '/posts/its-not-a-race/']) {
-    const el = html(page)
-    assert(!el.html().includes(unique))
-    assert.equal(el('script').length, 2)
+  assert.equal(home('script').length, 2)
+  for (const page of ['/', ...home('#writings a[href^="/posts/"]').map((_, el) => home(el).attr('href')).get()]) {
+    if (page !== path) assert(!html(page).html().includes(unique))
   }
 }
 
@@ -68,6 +72,11 @@ try {
   build()
   verify(1, false)
   console.log('Static custom component, archive, reading time and RSS passed.')
+  if (process.env.CHECK_BROWSER) {
+    execFileSync(process.execPath, ['scripts/browser.mjs'], {
+      env: { ...process.env, ORIGIN: process.env.CHECK_BROWSER }, stdio: 'inherit',
+    })
+  }
   writeFileSync(component, widget)
   // Exactly 225 visible words before the widget. Its four fallback words
   // change the reading time, but its source and the code sample must not.
@@ -93,8 +102,24 @@ try {
     } finally { await browser.close() }
   }
   console.log('Interactive component, readable fallback and page isolation passed.')
-  writeFileSync(file, dynamic.replace('draft: false', 'draft: true'))
+  const source = 'https://example.org/weekend-project/'
+  const linked = dynamic.replace('draft: false', `draft: false\nsource: "${source}"\ndescription: "A short experiment."`)
+  writeFileSync(file, linked)
   build()
+  assert(!existsSync(root + path + 'index.html'))
+  assert.equal(html('/')(`#writings a[href="${source}"]`).text(), 'A weekend project')
+  assert.equal(feedItem().find('link').text(), source)
+  assert.equal(feedItem().find('description').text(), 'A short experiment.')
+  assert.equal(redirect()?.status, 301)
+  assert.equal(redirect()?.headers.Location, source)
+  for (const f of readdirSync(root, { recursive: true }).filter(f => /\.(html|xml|js)$/.test(f))) {
+    assert(!readFileSync(root + '/' + f, 'utf8').includes(unique), 'Bundled external component in ' + f)
+  }
+  console.log('Direct archive link, stable feed ID and old permalink redirect passed.')
+  writeFileSync(file, linked.replace('draft: false', 'draft: true'))
+  build()
+  assert.equal(redirect(), undefined)
+  assert.equal(feedItem().length, 0)
   assert(!existsSync(root + path))
   for (const f of readdirSync(root, { recursive: true }).filter(f => /\.(html|xml|js|css)$/.test(f))) {
     const bytes = readFileSync(root + '/' + f, 'utf8')

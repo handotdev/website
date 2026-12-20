@@ -20,9 +20,11 @@ The whole thing started with a weekend.
 <Aside>We gave ourselves two days to try it.</Aside>
 ```
 
-For plain writing, omit the import and component. Only the title and quoted calendar date are required. Keep the original date when editing. Optional fields are `author` (defaults to Han Wang), `description`, `draft`, and `source` (absolute original URL, used as the canonical and source credit). The first paragraph supplies the default description. A date alone does not schedule publication.
+For plain writing, omit the import and component. Only the title and quoted calendar date are required. Keep the original date when editing. The author defaults to Han Wang and the first paragraph supplies the default description. A date alone does not schedule publication.
 
 For a piece hosted elsewhere, use [this MDX example](src/content/posts/the-future-is-proactive.mdx). Set `external` to the original URL and omit the body. Writings and RSS link directly to the original, with no local page or view counter. RSS uses the optional `description` or falls back to the title.
+
+If a post previously had a local page, keep its filename and set `source` to the original URL instead of using `external`. This also creates a permanent redirect from the old `/posts/<slug>/` link. Both fields keep the body, its imports and its media out of the public build. The feed ID stays the same. Drafts never produce redirects.
 
 Push to `main`. The article, archive, social tags, reading time and RSS are generated from the same MDX. The example above becomes `/posts/a-weekend-project/`. The loader validates drafts but excludes them before bundling. Keep private media under `src/assets`, imported from MDX. Everything in `public/` would be published unconditionally.
 
@@ -34,7 +36,7 @@ Use [Figure](src/components/Figure.astro) for local images and [Film](src/compon
 - Replace [portrait.webp](src/assets/portrait.webp) with a square WebP to update the portrait everywhere. Each page displays the same 60px copy at 20px. The current photo matches the LinkedIn portrait and comes from [Mintlify](https://www.mintlify.com/new/knowledge-report/full-report/han-wang.webp).
 - [The favicon source](src/assets/github-avatar.png) is the original [GitHub avatar](https://avatars.githubusercontent.com/u/44352119?v=4). The [build-time crop](src/lib/favicon.ts) preserves the white circle in both themes and makes the corners transparent. If the source changes, check the crop against its white rim. The PNG, ICO and touch icon are generated locally.
 - The inline skyline uses [NOAA solar calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) at San Francisco’s longitude. Theme and time of day are independent.
-- To switch addresses later, add han.dev in this project’s Vercel Domains settings, follow Vercel’s verification and DNS instructions when ready, and change only `site` in [astro.config.mjs](astro.config.mjs) to `https://han.dev`. Push and check the feed and counter on the primary address. Cross-post canonicals stay on Mintlify.
+- To switch addresses later, add han.dev in this project’s Vercel Domains settings, follow Vercel’s verification and DNS instructions when ready, and change only `site` in [astro.config.mjs](astro.config.mjs) to `https://han.dev`. Push and check the feed and counter on the primary address. External links keep their original destinations.
 
 ## Design system
 
@@ -51,9 +53,9 @@ Use Node 24. Run `npm ci` and `npm run dev`. Drafts are excluded locally too. Us
 
 - `npm run check` checks types. `npm test` checks reading time and RSS fallbacks.
 - `npm run build` generates HTML and the Vercel output, checks internal links, stable feed entries, media sizing, static routing and the 5 KiB gzip script budget. The check includes inline scripts and module preloads.
-- `npm run test:publishing` builds temporary static, interactive and draft posts, checks for leaked scripts, removes the fixtures and rebuilds. Do not run other builds concurrently.
+- `npm run test:publishing` tests a temporary MDX post as a static essay, an interactive essay, an external link with a redirect, and a draft. It checks for leaked scripts, removes the fixture and rebuilds. Do not run other builds concurrently.
 - For browser checks, run `npx playwright install chromium`. Serve the built files with `python3 -m http.server 4186 --bind 127.0.0.1 --directory .vercel/output/static` in another terminal. Run `npm run test:browser` and `CHECK_BROWSER=http://127.0.0.1:4186 npm run test:publishing`. The browser suite also accepts `ORIGIN` for a deployed build and intercepts the counter.
-- `npm run perf` needs Chrome and a completed build. It runs three isolated Lighthouse mobile tests per page against the feed origin or `ORIGIN`, writes JSON to a temporary directory and checks median LCP, CLS and TBT.
+- `npm run perf` needs Chrome and a completed build. It runs three isolated Lighthouse mobile tests on the homepage and the shortest and longest local posts, when available. It uses the feed origin or `ORIGIN`, writes JSON to a temporary directory and checks median LCP, CLS and TBT.
 
 ## Views
 

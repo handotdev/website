@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { pages } from './test-pages.mjs'
 
 const origin = process.env.ORIGIN || 'http://127.0.0.1:4186'
 const browser = await chromium.launch()
-const home = '/'
-const short = '/posts/its-not-a-race/'
-const long = '/posts/ycombinator/'
-const pages = [home, short, long]
+const [home, short, long = short] = pages
 const open = (p, path) => p.goto(new URL(path, origin).href, {waitUntil: 'load'})
 
 try {
@@ -101,7 +99,7 @@ try {
     console.log('Dimensions, theme and metadata passed at',width)
   }
 
-  for (const status of [200,503]) {
+  for (const status of short ? [200,503] : []) {
     const page = await browser.newPage({ viewport:{ width: 320, height: 640 } })
     let release
     const blocked = new Promise(resolve => {release=resolve})
@@ -133,14 +131,16 @@ try {
       if (label === 'Toggle dark mode') await page.keyboard.press('Enter')
     }
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
-    await page.locator('a[href="'+short+'"]').click()
+    if (short) await page.locator('a[href="'+short+'"]').click()
     await page.reload()
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
-    await page.locator('a.back').click()
-    assert(page.url().endsWith('/#writings'))
-    await page.goBack()
-    await page.locator('.name').click()
-    assert.equal(page.url(),new URL('/',origin).href)
+    if (short) {
+      await page.locator('a.back').click()
+      assert(page.url().endsWith('/#writings'))
+      await page.goBack()
+      await page.locator('.name').click()
+      assert.equal(page.url(),new URL('/',origin).href)
+    }
     await page.close()
   }
   {
@@ -150,13 +150,26 @@ try {
       assert(await page.locator('main').isVisible())
       assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(18, 18, 19)')
       assert(!await page.locator('button#theme').isVisible())
-      if (path.startsWith('/posts')) assert(await page.locator('article .prose p').count()>15)
+      if (path.startsWith('/posts')) assert((await page.locator('article .prose').textContent()).trim())
     }
-    await page.locator('a.back').click()
+    if (long) await page.locator('a.back').click()
     assert(await page.locator('#writings + #interviews a').first().isVisible())
-    await page.locator('a[href="'+long+'"]').click()
-    assert(await page.getByText('Unsolicited Advice for YC Founders').isVisible())
-    await page.locator('.back').click()
+    if (long) {
+      const link = page.locator('a[href="'+long+'"]')
+      const title = await link.textContent()
+      await link.click()
+      assert.equal(await page.locator('article h1').textContent(),title)
+      await page.locator('.back').click()
+    }
+    const external = page.locator('#writings a[href^="https://"]').first()
+    if (await external.count()) {
+      const url = await external.getAttribute('href')
+      await page.route(url, r => r.fulfill({ contentType: 'text/html', body: '<p>Original</p>' }))
+      await external.click()
+      assert.equal(page.url(),url)
+      await page.goBack()
+      assert(await external.isVisible())
+    }
     await page.close()
   }
   console.log('No-JS, focus order, keyboard toggle, refresh, back and forward passed.')

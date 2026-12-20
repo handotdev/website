@@ -9,9 +9,8 @@ interface Props {
   description?: string
   author?: string
   published?: string
-  source?: string
 }
-const { title, published, source, author = 'Han Wang',
+const { title, published, author = 'Han Wang',
   description = 'Han Wang, co-founder and CEO of Mintlify. Writing about building products and companies in San Francisco.' } = Astro.props
 const page = new URL(Astro.url.pathname, Astro.site)
 ---
@@ -25,7 +24,7 @@ const page = new URL(Astro.url.pathname, Astro.site)
     <title>{title ? title + ' · Han Wang' : 'Han Wang'}</title>
     <meta name="description" content={description} />
     <meta name="author" content={author} />
-    <link rel="canonical" href={source || page} />
+    <link rel="canonical" href={page} />
     <link rel="alternate" type="application/rss+xml" title="Han Wang" href="/rss.xml" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
