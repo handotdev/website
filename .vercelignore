@@ -1,0 +1,14 @@
+.env*
+!.env.example
+node_modules/
+.vessel/
+.vercel/
+dist/
+test-results/
+src/generated/
+public/media/
+public/favicon.ico
+public/favicon.png
+public/apple-touch-icon.png
+public/og.png
+vessel.config.json

@@ -1,3 +1,4 @@
+import type { IncomingMessage } from 'node:http'
 import { createClient } from 'redis'
 
 // Only a permanent total and a short-lived, random, per-article receipt.
@@ -32,5 +33,53 @@ export async function total(url: string, id: string, visit: string) {
   } catch (error) {
     connection = undefined
     throw error
+  }
+}
+
+const token = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+type Publication = {
+  origins: readonly string[]
+  posts: ReadonlySet<string>
+  bot: RegExp
+}
+
+// Vercel can supply parsed JSON. Raw Node requests carry a byte stream.
+async function readBody(request: IncomingMessage & { body?: unknown }) {
+  const parsed = request.body
+  if (parsed !== undefined) {
+    if (Buffer.isBuffer(parsed)) return parsed.toString()
+    return typeof parsed === 'string' ? parsed : JSON.stringify(parsed)
+  }
+  let text = ''
+  request.setEncoding('utf8')
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+    text += chunk
+    if (text.length > 1024) break
+  }
+  return text
+}
+
+export async function countView(request: IncomingMessage, { origins, posts, bot }: Publication,
+  env = process.env, count = total) {
+  const h = request.headers
+  const agent = h['user-agent']
+  const origin = 'https://' + h.host
+  const url = env.REDIS_URL
+  if (!url || env.VERCEL_ENV !== 'production' || !origins.includes(origin) || h.origin !== origin ||
+    h['sec-fetch-site'] !== 'same-origin' || h['content-type'] !== 'application/json' ||
+    'purpose' in h || 'sec-purpose' in h || 'x-moz' in h ||
+    !agent || bot.test(agent) || Number(h['content-length']) > 1024) return
+
+  try {
+    const body = await readBody(request)
+    if (Buffer.byteLength(body) > 1024) return
+    const { id, visit } = JSON.parse(body)
+    if (typeof id !== 'string' || !posts.has(id) || typeof visit !== 'string' ||
+      (visit !== 'seen' && !token.test(visit))) return
+    const views = await count(url, id, visit)
+    if (Number.isSafeInteger(views) && views >= 1) return views
+  } catch {
+    // An unavailable counter leaves the article readable without a count.
   }
 }

@@ -1,0 +1,119 @@
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, join, parse as parsePath, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { compile } from '@mdx-js/mdx'
+import { load } from 'cheerio'
+import { build } from 'esbuild'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import sharp from 'sharp'
+import { parse } from 'yaml'
+import { z } from 'zod'
+import { prose } from '../src/lib/prose.ts'
+
+const posts = 'src/content/posts'
+const generated = 'src/generated'
+const text = z.string().trim().min(1)
+const url = z.url({ protocol: /^https?$/ })
+const metadata = z.object({
+  title: text,
+  published: z.iso.date(),
+  author: text.default('Han Wang'),
+  description: text.optional(),
+  draft: z.boolean().default(false),
+  source: url.optional(),
+  external: url.optional(),
+})
+
+// Figure and Film mark their own images. Only publish resized copies of these
+// imports, using the hash from the source file in each variant's URL.
+async function images(markup, media) {
+  const $ = load(markup, null, false)
+  $('link[rel=preload][as=image]').remove()
+  for (const el of $('img[data-figure],video[data-film]')) {
+    const item = $(el)
+    const film = item.is('video')
+    const src = item.attr(film ? 'poster' : 'src')
+    if (!src?.startsWith('/media/')) throw Error('Import a local image for each Figure and Film poster.')
+    const file = basename(src)
+    const image = sharp(join(media, file))
+    const { width, height } = await image.metadata()
+    const photo = item.attr('data-figure') === 'photo'
+    const format = photo ? 'avif' : 'webp'
+    const quality = film ? 72 : photo ? 54 : 78
+    const target = Math.min(width, film ? 540 : 864)
+    const widths = film ? [target] : [...new Set([360, 432, 648, 756, 864, 1080, target].filter(w => w <= width))]
+    const srcset = []
+    for (const w of widths) {
+      const name = parsePath(file).name + '-' + w + '-' + quality + '.' + format
+      await image.clone().resize(w).toFormat(format, { quality }).toFile(join(media, name))
+      srcset.push('/media/' + name + ' ' + w + 'w')
+      if (w === target) item.attr(film ? 'poster' : 'src', '/media/' + name)
+    }
+    const displayWidth = film ? width : target
+    item.removeAttr('data-figure data-film').attr({
+      width: String(displayWidth), height: String(Math.round(height * displayWidth / width)),
+    })
+    if (film) item.attr('loading', 'lazy')
+    else item.attr('srcset', srcset.join(', '))
+  }
+  return $.html()
+}
+
+async function render(id, body, tmp) {
+  const compiled = await compile({ path: join(posts, id + '.mdx'), value: body })
+  const outfile = resolve(tmp, id + '.mjs')
+  await build({
+    stdin: { contents: String(compiled), resolveDir: resolve(posts), sourcefile: id + '.mdx' },
+    outfile, bundle: true, format: 'esm', platform: 'node', packages: 'external', jsx: 'automatic',
+    loader: { '.webp': 'file', '.jpg': 'file', '.png': 'file', '.svg': 'file', '.mp4': 'file', '.vtt': 'file' },
+    assetNames: 'media/[name]-[hash]', publicPath: '/',
+  })
+  const { default: Content } = await import(pathToFileURL(outfile))
+  return images(renderToStaticMarkup(createElement(Content)), join(tmp, 'media'))
+}
+
+async function readWriting(file, tmp) {
+  const id = basename(file, '.mdx')
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) throw Error('Use a lowercase, hyphenated filename.')
+  const source = readFileSync(join(posts, file), 'utf8')
+  const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
+  if (!header) throw Error('Missing YAML frontmatter.')
+  const { draft, ...data } = metadata.parse(parse(header[1]))
+  if (draft) return
+  // Validate all entries, but never compile a draft or a remote article body.
+  const external = data.source ?? data.external
+  if (external) return { id, ...data, external, href: external }
+  const html = await render(id, source.slice(header[0].length), tmp)
+  const { minutes, summary } = prose(html)
+  return { id, ...data, href: '/posts/' + id + '/', html, minutes, description: data.description ?? summary }
+}
+
+export async function prepareContent() {
+  mkdirSync(generated, { recursive: true })
+  const tmp = mkdtempSync(join(generated, 'mdx-'))
+  const media = join(tmp, 'media')
+  mkdirSync(media)
+  try {
+    const entries = []
+    for (const file of readdirSync(posts).filter(name => name.endsWith('.mdx'))) {
+      try {
+        const entry = await readWriting(file, tmp)
+        if (entry) entries.push(entry)
+      } catch (error) {
+        throw new Error(file + ': ' + error.message, { cause: error })
+      }
+    }
+    entries.sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id))
+    for (const file of readdirSync(media)) {
+      if (!entries.some(entry => entry.html?.includes('/media/' + file))) rmSync(join(media, file))
+    }
+    mkdirSync('public', { recursive: true })
+    rmSync('public/media', { recursive: true, force: true })
+    renameSync(media, 'public/media')
+    writeFileSync(join(generated, 'posts.json'), JSON.stringify(entries))
+    return entries
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+}

@@ -1,17 +1,28 @@
-import { getCollection, type CollectionEntry } from 'astro:content'
+import writings from '../generated/posts.json'
 
-export async function publishedWritings() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft)
-  return posts.sort((a, b) =>
-    b.data.published.localeCompare(a.data.published) || a.id.localeCompare(b.id))
+export type Writing = {
+  id: string
+  title: string
+  published: string
+  author: string
+  href: string
+  description?: string
+  source?: string
+  external?: string
+  html?: string
+  minutes?: number
+}
+
+export type Post = Writing & { html: string, minutes: number, description: string }
+
+export function publishedWritings(): Writing[] {
+  return writings
 }
 
 // Only locally hosted essays get a static route and a view counter.
-export async function publishedPosts() {
-  return (await publishedWritings()).filter(({ data }) => !data.external)
+export function publishedPosts(): Post[] {
+  return publishedWritings().filter((entry): entry is Post => !entry.external)
 }
-
-export const hrefFor = ({ id, data }: CollectionEntry<'posts'>) => data.external ?? `/posts/${id}/`
 
 export function displayDate(date: string, full = false) {
   return new Date(date).toLocaleDateString('en-US', {

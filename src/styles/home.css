@@ -1,0 +1,89 @@
+@import './base.css';
+
+/* Shared header and profile links */
+nav:is(.header, .content) { display: flex; align-items: center; }
+nav.header { margin: -8px -8px -8px 0; }
+nav.content {
+  margin-top: var(--space-related);
+  /* Align the first glyph to the text edge while keeping the full hit area. */
+  margin-inline-start: calc((var(--social-icon) - var(--control-width)) / 2);
+  --glyph-size: var(--social-icon);
+}
+nav.content .github { --glyph-size: calc(var(--social-icon) + 1px); }
+nav:is(.header, .content) > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-width);
+  min-height: var(--control-height);
+  color: var(--quiet);
+}
+nav:is(.header, .content) > :is(a, button):is(:hover, :focus-visible) { color: var(--ink); }
+nav:is(.header, .content) svg {
+  width: var(--glyph-size, var(--icon-size));
+  height: var(--glyph-size, var(--icon-size));
+  fill: currentColor;
+}
+
+header, header .name { display: flex; align-items: center; }
+header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: var(--header-gap);
+}
+header .name {
+  position: relative;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+header .name img {
+  position: absolute;
+  left: calc(-1 * (var(--portrait-size) + var(--portrait-gap)));
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  border-radius: 50%;
+}
+@media (max-width: 540px) {
+  header .name img { position: static; margin-right: var(--portrait-gap); }
+}
+#theme {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+:root:not([data-theme]) #theme,
+[data-theme="light"] #theme .sun,
+[data-theme="dark"] #theme .moon { display: none; }
+
+main > section > p { text-wrap: balance; }
+#beliefs ul { list-style: none; padding: 0; padding-inline-start: var(--list-indent); text-wrap: pretty; }
+#beliefs li { position: relative; }
+#beliefs li + li { margin-top: var(--space-item); }
+#beliefs svg {
+  position: absolute;
+  display: block;
+  width: var(--list-marker-size);
+  height: var(--list-marker-size);
+  inset-inline-start: calc(-1 * var(--list-indent));
+  top: calc((1lh - var(--list-marker-size)) / 2);
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+.archive { margin-top: var(--space-major); scroll-margin-top: 36px; }
+.years > section { display: grid; grid-template-columns: var(--year-column) minmax(0, 1fr); }
+.years > section + section, .years li + li { margin-top: var(--space-compact); }
+.years h3 { font-weight: 400; font-size: var(--text-small); color: var(--quiet); line-height: 1.5; margin-top: 2px; }
+.years ul { padding: 0; list-style: none; line-height: 1.45; }
+.years li { text-wrap: balance; }
+.years a { color: var(--ink-title); font-weight: var(--weight-title); }
+.years span, .years time { display: block; color: var(--quiet); font-size: .8rem; line-height: 1.45; margin-top: 3px; }
+
+#bay { display: block; color: var(--quiet); margin: var(--space-footer) auto 0; }
+/* The local clock positions the sun once the scene comes into view. */
+#bay #disc { display: none; }

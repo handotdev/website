@@ -9,8 +9,12 @@ const output = resolve('.vercel/output')
 const root = join(output, 'static')
 const files = readdirSync(root, { recursive: true }).filter(f => f.endsWith('.html'))
 const routes = JSON.parse(readFileSync(join(output, 'config.json'))).routes
-assert(routes.some(r => r.src === '^/api/views/$' && r.dest === '_render'), 'Missing counter')
-assert(!routes.some(r => r.dest === '_render' && r.src === '^/.*$'), 'Dynamic fallback')
+const counter = join(output, 'functions/api/views.func')
+assert.equal(JSON.parse(readFileSync(join(counter, '.vc-config.json'))).runtime, 'nodejs24.x')
+assert.equal(typeof (await import(join(counter, 'index.mjs'))).default, 'function')
+assert(routes.some(r => r.status === 404 && r.dest === '/404.html'), 'Missing 404 fallback')
+assert(routes.some(r => r.src === '^/api/views/$' && r.dest === '/api/views'), 'Missing counter')
+assert(!routes.some(r => r.dest === '/api/views' && r.src === '^/.*$'), 'Dynamic fallback')
 
 function fileFor(path) {
   return join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '')
@@ -74,6 +78,8 @@ assert.equal(files.filter(f => f.startsWith('posts/')).length, links.length - ex
 for (const file of files) {
   const html = readFileSync(join(root, file))
   const $ = load(html)
+  assert.equal($('script#__bless, [href^="/_bless/"]').length, 0, 'Unexpected hydration asset')
+  assert.equal($('meta[name="generator"]').attr('content'), 'Vessel')
   const collector = $('script[data-posthog]')
   assert.equal(collector.length, file === '404.html' ? 0 : analytics.length)
   if (collector.length) {
@@ -140,14 +146,11 @@ for (const file of files) {
   }
   assert.equal($('link[rel=stylesheet]').length, 0, 'Render-blocking CSS in ' + file)
   if (!page.startsWith('/posts/')) {
-    assert.equal($('astro-island').length, 0)
     assert.equal($('script:not([data-posthog])').length, page === '/' ? 2 : 1, 'Unexpected global script')
-  } else {
-    assert.equal($('astro-island:not([client=visible])').length, 0, 'Defer islands until visible')
   }
   let js = gzipSync(inline).length
   for (const src of sources) {
-    assert(src.startsWith('/_astro/'), 'Unexpected external script ' + src)
+    assert(src.startsWith('/media/'), 'Unexpected external script ' + src)
     js += gzipSync(readFileSync(fileFor(src))).length
   }
   console.log(page, gzipSync(html).length, 'B HTML including', js, 'B JS (gzip)')

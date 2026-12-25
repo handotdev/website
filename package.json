@@ -6,28 +6,33 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/check.mjs",
-    "check": "astro check",
+    "prepare:site": "node scripts/prepare.mjs",
+    "dev": "npm run prepare:site && vessel dev",
+    "build": "npm run prepare:site && vessel export && node scripts/vercel.mjs && node scripts/check.mjs",
+    "start": "vessel start",
+    "check": "npm run prepare:site && tsc --noEmit",
     "test": "node --test scripts/*.test.mjs",
     "test:publishing": "node scripts/publishing.mjs",
     "test:browser": "node scripts/browser.mjs",
     "perf": "node scripts/performance.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.2.0",
-    "@astrojs/vercel": "12.0.2",
-    "astro": "7.5.2",
-    "cheerio": "1.2.0",
-    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "redis": "6.4.0",
-    "sharp": "0.35.6",
-    "yaml": "2.9.1"
+    "vessel-react": "0.2.0-alpha.7"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
+    "@mdx-js/mdx": "3.1.1",
     "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "cheerio": "1.2.0",
+    "esbuild": "0.28.2",
     "playwright": "1.54.2",
-    "typescript": "5.9.3"
+    "sharp": "0.35.6",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
   }
 }
