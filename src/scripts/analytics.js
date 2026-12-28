@@ -1,6 +1,6 @@
 // The shared layout supplies the project's public configuration and bot filter.
 const { posthog, host, site } = document.currentScript.dataset
-const allowed = [site, 'https://han.dev', 'https://www.han.dev']
+const allowed = [site, 'https://www.han.dev', 'https://handotdev.vercel.app']
 
 if (allowed.includes(location.origin) && !navigator.webdriver && !bot.test(navigator.userAgent)
   && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {

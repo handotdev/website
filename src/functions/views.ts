@@ -6,7 +6,7 @@ import { countView } from '../lib/counter.ts'
 
 // Ship only the IDs of published essays to this function.
 const publication = {
-  origins: [site, 'https://han.dev', 'https://www.han.dev'],
+  origins: [site, 'https://www.han.dev', 'https://handotdev.vercel.app'],
   posts: new Set<string>(ids),
   bot,
 }

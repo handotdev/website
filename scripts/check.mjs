@@ -56,6 +56,8 @@ assert(routes.some(r => r.src === '^/interviews/$' && r.headers?.Location === '/
 const rss = load(readFileSync(fileFor('/rss.xml')), { xml: true })
 const items = rss('item')
 const site = rss('channel > link').text()
+assert.equal(site, 'https://han.dev/', 'RSS must point to the public site')
+assert.equal(rss('channel > [rel="self"]').attr('href'), new URL('/rss.xml', site).href)
 const card = new URL('/og.png', site)
 const preview = sharp(fileFor(card.pathname))
 const image = await preview.metadata()
@@ -106,6 +108,10 @@ for (const file of files) {
   assert.equal($('header .name').text(), home('header .name').text())
   const page = '/' + file.replace(/index\.html$/, '')
   const url = new URL(page, site)
+  const canonical = $('head link[rel="canonical"]')
+  assert.equal(canonical.length, 1, 'Expected one canonical URL in ' + file)
+  assert.equal(canonical.attr('href'), url.href, 'Incorrect canonical URL in ' + file)
+  assert.equal($('meta[property="og:url"]').attr('content'), url.href)
   for (const anchor of $('a[href],link[rel="alternate"]')) {
     const target = new URL($(anchor).attr('href'), url)
     if (target.origin !== url.origin) continue
@@ -125,9 +131,7 @@ for (const file of files) {
     }
   }
   if (page.startsWith('/posts/')) {
-    const canonical = $('link[rel="canonical"]').attr('href')
-    assert(canonical, 'Missing canonical URL in ' + file)
-    originals.add(canonical)
+    originals.add(url.href)
     assert($('.prose').text().trim(), 'Empty article in ' + file)
     assert($('time[datetime]').length && $('.meta').text().includes('min read'))
     assert.equal($('#views').text(), '')

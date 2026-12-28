@@ -1,1 +1,1 @@
-export const site = 'https://handotdev.vercel.app'
+export const site = 'https://han.dev'

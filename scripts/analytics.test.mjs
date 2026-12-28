@@ -2,13 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { site } from '../src/data/site.ts'
 import { inline } from '../src/lib/inline.ts'
 import { bot } from '../src/lib/bots.ts'
 
 const source = readFileSync(new URL('../src/scripts/analytics.js', import.meta.url), 'utf8')
 const code = inline(`const bot = ${bot}\n${source}`)
 const host = 'https://us.i.posthog.com'
-const site = 'https://handotdev.vercel.app'
 
 // Exercise the shipped script against a fake DOM and network, never a real project.
 function run({ origin = 'https://han.dev', navigator = {}, storage = new Map(), hidden = false } = {}) {
