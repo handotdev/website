@@ -1,4 +1,4 @@
-.keypress, .instructions, .signups { font-variant-numeric: tabular-nums; }
+.keypress, .signups { font-variant-numeric: tabular-nums; }
 :is(.keypress, .signups) .announcement {
   position: absolute;
   width: 1px;
@@ -52,47 +52,6 @@
 }
 .keypress button:is(:hover, :focus-visible, [data-playing]) { color: var(--ink); }
 .keypress button:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-/* Instructions per string */
-.instructions svg { display: block; width: 100%; }
-.instructions .full-grid { clip-path: inset(0 100% 0 0); }
-.instructions:has([value="cpp"]:checked) .full-grid { clip-path: inset(0); }
-@media (prefers-reduced-motion: no-preference) {
-  .instructions .full-grid { transition: clip-path .42s cubic-bezier(.25, .68, .25, 1); }
-}
-.instructions figcaption, .instructions [role=radiogroup] {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  column-gap: var(--space-related);
-}
-.instructions label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height);
-  white-space: nowrap;
-}
-.instructions input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.instructions label:is(:hover, :has(:checked), :has(:focus-visible)) { color: var(--ink); }
-.instructions label:has(:checked) {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 54%, transparent);
-  text-underline-offset: 4px;
-}
-.instructions label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-@media (max-width: 440px) {
-  .instructions figcaption { flex-direction: column; }
-  .instructions [role=radiogroup] { column-gap: var(--space-section-heading); }
-}
 
 /* A sliding week of sample signups */
 .signups .summary, .signups figcaption {

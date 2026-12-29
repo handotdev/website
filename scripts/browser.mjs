@@ -187,8 +187,6 @@ try {
         assert.equal(await page.locator('.screen-letter:visible').count(), 2)
         assert.equal(await page.locator('.keypress button:visible, .signups input:visible').count(), 0)
         assert.deepEqual(await page.locator('.signups td:last-child').allTextContents(), ['98', '51', '43', '35'])
-        await page.getByRole('radio', {name: /C\+\+/}).check()
-        assert(await page.getByRole('radio', {name: /C\+\+/}).isChecked())
       }
     }
     if (long) await page.locator('a.back').click()
@@ -228,16 +226,6 @@ try {
       await page.clock.runFor(70 * rate)
       assert.equal(await visible(), 2)
     }
-    const arm = page.getByRole('radio', {name: /ARM assembly\s+154/})
-    const cpp = page.getByRole('radio', {name: /C\+\+\s+1,200/})
-    const clip = () => page.locator('.full-grid').evaluate(el => getComputedStyle(el).clipPath)
-    assert(await arm.isChecked())
-    const skyline = await clip()
-    await arm.press('ArrowLeft')
-    assert(await cpp.isChecked())
-    assert.notEqual(await clip(), skyline)
-    await cpp.press('ArrowRight')
-    assert.equal(await clip(), skyline)
     const slider = page.getByRole('slider', {name: 'Seven-day signup window'})
     for (const [key, first, values] of [
       ['Home', 1, ['45', '33', '21', '12']],
@@ -250,7 +238,7 @@ try {
       assert.deepEqual(await page.locator('.signups td:last-child').allTextContents(), values)
     }
     await page.close()
-    console.log('Keystroke timing, instruction counts and weekly signups passed.')
+    console.log('Keystroke timing and weekly signups passed.')
   }
   {
     const page = await browser.newPage({viewport:{width:320,height:660},reducedMotion:'reduce',timezoneId:'Asia/Tokyo'})
