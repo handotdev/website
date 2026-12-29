@@ -1,34 +1,31 @@
-.prose .prompt { margin-block: var(--space-section); scroll-margin-block: var(--space-section); }
-.prose .prompt figcaption {
-  margin: 0 0 var(--space-heading);
-  color: var(--ink);
-  font-size: inherit;
-  font-weight: var(--weight-heading);
-  line-height: 1.5;
-}
-.prompt-body {
-  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
-  padding: 14px var(--space-related);
+.prose .prompt {
+  --surface: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  --control: color-mix(in srgb, var(--quiet) 85%, var(--ink));
+  background: var(--surface);
   border-radius: 8px;
-  font-size: .96em;
-  line-height: 1.62;
+  margin-block: var(--space-related) var(--space-section);
+  padding: 0 var(--space-related) var(--space-related);
+  scroll-margin-block: var(--space-section);
 }
-.prompt-body p { white-space: pre-wrap; }
-.prompt-body details { margin-bottom: -12px; }
-.prompt-body details p { margin-top: var(--space-related); }
-.prompt-body .list-lead { margin-top: var(--space-section-heading); }
-.prompt-body .list-lead + p { margin-top: var(--space-item); }
-
-/* A narrow gutter keeps the copy control in reach on long prompts. */
-.prompt-copy { position: sticky; top: 12px; height: 0; }
-.prompt-copy:not([hidden]) ~ :is(p, details) { margin-right: 24px; }
-.prompt-copy button, .prompt summary {
+.prose .prompt figcaption {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: fit-content;
   min-height: 44px;
-  color: color-mix(in srgb, var(--quiet) 85%, var(--ink));
+  margin: 0 calc(-1 * var(--space-related));
+  padding-inline: var(--space-related);
+  background: var(--surface);
+  border-radius: 8px 8px 0 0;
+  color: var(--control);
+  font-weight: var(--weight-medium);
+}
+.prompt [role=status] { margin-left: auto; font-weight: 400; }
+.prompt button:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  color: var(--control);
   background: none;
   border: none;
   padding: 0;
@@ -36,30 +33,35 @@
   font-size: var(--text-small);
   cursor: pointer;
 }
-.prompt-copy button { position: absolute; right: -14px; top: -11px; width: 44px; justify-content: center; }
-.prompt :is(button, summary):is(:hover, :focus-visible), .prompt button[data-copied] { color: var(--ink); }
-.prompt button:not([data-copied]) svg > path, .prompt button[data-copied] g { display: none; }
-.prompt [role=status] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-
-/* Keep the native disclosure below the text in both states. */
-.prompt details[open] { display: flex; flex-direction: column-reverse; }
-.prompt summary { list-style: none; margin: 1px 0 0; }
-.prompt summary::-webkit-details-marker { display: none; }
-.prompt details[open] summary { margin-top: var(--space-item); }
-.prompt details[open] summary svg { transform: rotate(180deg); }
-.prompt details[open] summary span:first-child, .prompt details:not([open]) summary span:last-of-type { display: none; }
-.prompt-body:has(textarea) .prompt-copy { position: relative; height: auto; top: 0; }
-.prompt-body:has(textarea) [role=status] {
-  position: static;
-  display: block;
-  width: auto;
-  height: auto;
-  clip-path: none;
-  padding: 0 24px var(--space-item) 0;
-  font-size: var(--text-small);
+.prompt figcaption button { width: 44px; margin-right: -14px; }
+.prompt button:is(:hover, :focus-visible, [data-copied]) { color: var(--ink); }
+.prompt figcaption button:not([data-copied]) svg > path, .prompt button[data-copied] g { display: none; }
+.prompt-body {
+  --lines: 6;
+  font-size: .96em;
+  line-height: 1.62;
+  white-space: pre-wrap;
 }
+.prompt-body p + p { margin-top: var(--space-related); }
+.prompt-body p + .list-lead { margin-top: var(--space-section-heading); }
+.prompt-body .list-lead + p { margin-top: var(--space-item); }
+.prompt:has([aria-expanded="false"]:not([hidden])) .prompt-body {
+  max-height: calc(var(--lines) * 1lh);
+  overflow: clip;
+  mask-image: linear-gradient(black 54%, transparent);
+}
+.prompt:has([aria-expanded="true"]) figcaption {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.prompt-toggle { margin: 0 auto -12px; }
+.prompt-toggle[aria-expanded="true"] { margin-top: var(--space-item); }
+.prompt-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.prompt-toggle[aria-expanded="true"] span:first-child,
+.prompt-toggle[aria-expanded="false"] span:last-of-type { display: none; }
 .prompt textarea {
-  width: calc(100% - 24px);
+  width: 100%;
   height: 9em;
   background: var(--paper);
   color: inherit;

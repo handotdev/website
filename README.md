@@ -44,7 +44,7 @@ Use [Figure](src/components/Figure.tsx) for local images and [Film](src/componen
 
 ### Include a copyable prompt
 
-Save plain text in `src/content/prompts/`. Give it a short first paragraph for the preview, then leave a blank line before the rest. Import the file and the component in your MDX.
+Save plain text in `src/content/prompts/`. Leave a blank line between paragraphs. Import the file and the component in your MDX.
 
 ```mdx
 import Prompt from '../../components/Prompt'
@@ -53,7 +53,7 @@ import faster from '../prompts/make-my-app-faster.txt'
 <Prompt text={faster} />
 ```
 
-The copy button copies every paragraph, even when collapsed. Readers without JavaScript can expand and select the full text. A single paragraph needs no disclosure. The first prompt links to `#prompt`. For additional prompts, use a unique anchor such as `<Prompt id="review" text={review} />`. RSS links to each prompt and the reading time covers the essay.
+The copy button copies every paragraph, even when collapsed. Long prompts fade after six lines and expand on demand. Short prompts and readers without JavaScript get the full text. The default link is `#prompt`. For additional prompts, use a unique anchor such as `<Prompt id="review" text={review} />`. RSS links to each prompt and the reading time covers the essay.
 
 ### Give an essay its own share image
 

@@ -1,17 +1,37 @@
 const figure = document.currentScript.closest('figure')
-const button = figure.querySelector('button')
+const body = figure.querySelector('.prompt-body')
+const toggle = figure.querySelector('.prompt-toggle')
+const button = figure.querySelector('figcaption button')
 const status = figure.querySelector('[role=status]')
+
+// Use the rendered height, since a short prompt can wrap on narrow screens.
+function measure() {
+  const style = getComputedStyle(body)
+  const limit = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--lines'))
+  toggle.hidden = body.scrollHeight <= Math.ceil(limit)
+}
+if (window.ResizeObserver) {
+  toggle.setAttribute('aria-expanded', 'false')
+  new ResizeObserver(measure).observe(body)
+  measure()
+  toggle.addEventListener('click', () => {
+    const collapse = toggle.getAttribute('aria-expanded') === 'true'
+    toggle.setAttribute('aria-expanded', String(!collapse))
+    if (collapse && figure.getBoundingClientRect().top < 0) figure.scrollIntoView({ block: 'nearest' })
+  })
+}
+
 let timer
-button.parentElement.hidden = false
+button.hidden = false
 button.addEventListener('click', async () => {
   clearTimeout(timer)
   button.removeAttribute('data-copied')
-  const text = [...figure.querySelectorAll('p')].map(p => p.textContent).join('\n\n')
+  const text = [...body.children].map(p => p.textContent).join('\n\n')
   try {
     await navigator.clipboard.writeText(text)
     figure.querySelector('textarea')?.remove()
     button.setAttribute('data-copied', '')
-    status.textContent = 'Prompt copied'
+    status.textContent = 'Copied'
     timer = setTimeout(() => {
       button.removeAttribute('data-copied')
       status.textContent = ''
@@ -24,9 +44,9 @@ button.addEventListener('click', async () => {
       field.readOnly = true
       field.setAttribute('aria-label', 'Copy the selected prompt manually')
       field.value = text
-      button.parentElement.after(field)
+      body.before(field)
     }
-    status.textContent = 'Copy the selected text manually.'
+    status.textContent = 'Copy manually'
     field.focus()
     field.select()
     field.scrollTop = 0
