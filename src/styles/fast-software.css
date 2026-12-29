@@ -1,0 +1,182 @@
+.keypress, .instructions, .signups { font-variant-numeric: tabular-nums; }
+:is(.keypress, .signups) .announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One keystroke */
+.computers {
+  --line: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  --dim: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --case: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --base: color-mix(in srgb, var(--ink) 33%, var(--paper));
+  --screen: light-dark(var(--ink), var(--paper));
+  --letter: light-dark(var(--paper), var(--ink));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-heading);
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.computers svg { display: block; width: min(160px, 100%); margin: 0 auto var(--space-heading); }
+.computers .screen-letter { fill: var(--letter); }
+.computers span { font-weight: var(--weight-medium); }
+.computers small { display: block; color: var(--quiet); font-size: var(--text-small); }
+.keypress figcaption:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-item);
+}
+.keypress button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-item);
+  min-height: var(--control-height);
+  padding: 0 8px;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.keypress button::before {
+  content: '';
+  border-block: 4px solid transparent;
+  border-inline-start: 7px solid currentColor;
+}
+.keypress button:is(:hover, :focus-visible, [data-playing]) { color: var(--ink); }
+.keypress button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Instructions per string */
+.instructions svg { display: block; width: 100%; }
+.instructions .full-grid { clip-path: inset(0 100% 0 0); }
+.instructions:has([value="cpp"]:checked) .full-grid { clip-path: inset(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .instructions .full-grid { transition: clip-path .42s cubic-bezier(.25, .68, .25, 1); }
+}
+.instructions figcaption, .instructions [role=radiogroup] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: var(--space-related);
+}
+.instructions label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  white-space: nowrap;
+}
+.instructions input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.instructions label:is(:hover, :has(:checked), :has(:focus-visible)) { color: var(--ink); }
+.instructions label:has(:checked) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 54%, transparent);
+  text-underline-offset: 4px;
+}
+.instructions label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 440px) {
+  .instructions figcaption { flex-direction: column; }
+  .instructions [role=radiogroup] { column-gap: var(--space-section-heading); }
+}
+
+/* A sliding week of sample signups */
+.signups .summary, .signups figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px var(--space-compact);
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.signups .summary span { color: var(--ink); font-size: 1rem; font-weight: var(--weight-medium); }
+.prose .signups table {
+  display: table;
+  width: 100%;
+  border-spacing: 0;
+  margin: var(--space-heading) 0 var(--space-related);
+  font-size: .929rem;
+}
+.signups th, .signups td { padding: 3px 0; }
+.signups th { text-align: left; font-weight: 400; white-space: nowrap; }
+.signups td:first-of-type { width: 100%; padding-inline: var(--space-compact); }
+.signups td:last-child { min-width: 3ch; text-align: right; font-size: var(--text-small); }
+.signups .bar {
+  display: block;
+  height: 7px;
+  width: calc(var(--count) / 120 * 100%);
+  background: repeating-linear-gradient(to right, currentColor 0 5px, transparent 5px 7px);
+}
+.signups .track { position: relative; height: 48px; container-type: inline-size; }
+.signups .days {
+  display: grid;
+  grid-template-columns: repeat(31, 1fr);
+  place-items: end center;
+  height: 100%;
+  padding-block: var(--space-item);
+}
+.signups .days span { width: 63%; background: currentColor; opacity: .2; }
+.signups .days [data-in] { opacity: 1; }
+.signups .track:has(input[hidden]) .selection { display: none; }
+.signups .selection {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--from) * 100% / 31);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  width: calc(700% / 31);
+  outline: 1px solid var(--quiet);
+  border-radius: 3px;
+}
+.signups .selection::before, .signups .selection::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  height: 12px;
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+.signups .selection::before { left: -2px; }
+.signups .selection::after { right: -2px; }
+.signups input {
+  position: absolute;
+  appearance: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+/* Match the native thumb's hit area to the full seven-day selection. */
+.signups input::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(700cqw / 31);
+  height: 48px;
+  background: transparent;
+}
+.signups input::-moz-range-thumb {
+  width: calc(700cqw / 31);
+  height: 48px;
+  background: transparent;
+  border: 0;
+}

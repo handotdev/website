@@ -5,6 +5,7 @@ import { pages } from './test-pages.mjs'
 const origin = process.env.ORIGIN || 'http://127.0.0.1:4186'
 const browser = await chromium.launch()
 const [home, short, long = short] = pages
+const fastSoftware = '/posts/the-coming-renaissance-of-fast-software/'
 const open = (p, path) => p.goto(new URL(path, origin).href, {waitUntil: 'load'})
 
 try {
@@ -182,6 +183,13 @@ try {
       assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(18, 18, 19)')
       assert(!await page.locator('button#theme').isVisible())
       if (path.startsWith('/posts')) assert((await page.locator('article .prose').textContent()).trim())
+      if (path === fastSoftware) {
+        assert.equal(await page.locator('.screen-letter:visible').count(), 2)
+        assert.equal(await page.locator('.keypress button:visible, .signups input:visible').count(), 0)
+        assert.deepEqual(await page.locator('.signups td:last-child').allTextContents(), ['98', '51', '43', '35'])
+        await page.getByRole('radio', {name: /C\+\+/}).check()
+        assert(await page.getByRole('radio', {name: /C\+\+/}).isChecked())
+      }
     }
     if (long) await page.locator('a.back').click()
     assert(await page.locator('#writings + #interviews a').first().isVisible())
@@ -204,6 +212,46 @@ try {
     await page.close()
   }
   console.log('No-JS, focus order, keyboard toggle, refresh, back and forward passed.')
+  if (pages.includes(fastSoftware)) {
+    const page = await browser.newPage({viewport: {width: 320, height: 680}, reducedMotion: 'reduce'})
+    await page.route('**/api/views/', r => r.fulfill({status: 204}))
+    await page.clock.install({time: new Date('2026-12-28T12:00:00Z')})
+    await page.clock.pauseAt(new Date('2026-12-28T12:01:00Z'))
+    await open(page, fastSoftware)
+    const visible = () => page.locator('.screen-letter:visible').count()
+    for (const rate of [1, 10]) {
+      await page.locator(`.keypress button[value="${rate}"]`).click()
+      assert.equal(await visible(), 0)
+      await page.clock.runFor(30 * rate)
+      assert(await page.locator('.screen-letter').first().isVisible())
+      assert.equal(await visible(), 1)
+      await page.clock.runFor(70 * rate)
+      assert.equal(await visible(), 2)
+    }
+    const arm = page.getByRole('radio', {name: /ARM assembly\s+154/})
+    const cpp = page.getByRole('radio', {name: /C\+\+\s+1,200/})
+    const clip = () => page.locator('.full-grid').evaluate(el => getComputedStyle(el).clipPath)
+    assert(await arm.isChecked())
+    const skyline = await clip()
+    await arm.press('ArrowLeft')
+    assert(await cpp.isChecked())
+    assert.notEqual(await clip(), skyline)
+    await cpp.press('ArrowRight')
+    assert.equal(await clip(), skyline)
+    const slider = page.getByRole('slider', {name: 'Seven-day signup window'})
+    for (const [key, first, values] of [
+      ['Home', 1, ['45', '33', '21', '12']],
+      ['ArrowRight', 2, ['46', '32', '23', '12']],
+      ['End', 25, ['91', '30', '42', '20']],
+    ]) {
+      await slider.press(key)
+      assert.equal(await slider.getAttribute('aria-valuetext'), `December ${first} through December ${first + 6}`)
+      assert.equal(await page.locator('.days [data-in]').count(), 7)
+      assert.deepEqual(await page.locator('.signups td:last-child').allTextContents(), values)
+    }
+    await page.close()
+    console.log('Keystroke timing, instruction counts and weekly signups passed.')
+  }
   {
     const page = await browser.newPage({viewport:{width:320,height:660},reducedMotion:'reduce',timezoneId:'Asia/Tokyo'})
     await page.clock.install({time:new Date('2026-06-21T19:30:00Z')})

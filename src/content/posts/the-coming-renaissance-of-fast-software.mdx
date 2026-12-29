@@ -2,6 +2,7 @@
 title: "The coming renaissance of fast software"
 published: "2026-12-28"
 ---
+import { Keypress, InstructionSkyline, SignupWindow } from '../../components/fast-software'
 
 import Aside from '../../components/Aside'
 
@@ -10,6 +11,8 @@ On a 1983 Apple IIe computer, it took 30 milliseconds for a letter to appear on 
 On a 2014 MacBook Pro, it took 100 milliseconds.
 
 <Aside>Dan Luu actually spent a few months carrying around a high-speed camera to see if the computers he grew up with were faster or if he was just nostalgic. [His write-up is worth a read.](https://danluu.com/input-lag/)</Aside>
+
+<Keypress />
 
 In a [1995 paper](https://gwern.net/doc/cs/algorithm/1995-wirth.pdf), Niklaus Wirth popularized what’s now known as Wirth’s Law.
 
@@ -65,6 +68,8 @@ Rewrites are just the loud version. The quiet version is every performance ticke
 
 And agents can go a lot lower than Rust. [Daniel Lemire](https://lemire.me/blog/2026/04/05/can-your-ai-rewrite-your-code-in-assembly/) had Claude and Grok compete to count exclamation marks in a string. His C++ version averaged 1,200 instructions per string. Claude got it down to 154 in ARM assembly. (Lemire notes that this particular win didn’t need to stay in assembly. The agent still found it.)
 
+<InstructionSkyline />
+
 The closer we get to programming in English, the closer our software can get to the metal.
 
 ## What makes it safe
@@ -92,6 +97,8 @@ Spinners, skeleton screens and progress bars exist to apologize for a wait. By t
 At 30 seconds a query, I’ll pick a date range, hit “Run” and wait for a chart of signups by country.
 
 At 30 milliseconds, I’ll drag the date-range slider back and forth and watch the bars move. I might run a hundred queries without ever hitting “Run.”
+
+<SignupWindow />
 
 ### Your tests will run as you type
 

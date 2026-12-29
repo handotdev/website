@@ -30,6 +30,7 @@ function page(file) {
     const css = readFileSync(join('dist', href), 'utf8')
     $(el).replaceWith($('<style>').text(css))
   }
+  $('head').append($('style[data-article]'))
   $('head').prepend($('script[data-theme-init]'))
   $('head meta[charset]').prependTo('head')
   if (analytics && (file === join(root, 'index.html') || $('article').length)) {

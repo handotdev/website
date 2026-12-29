@@ -19,6 +19,7 @@ export default function Article({ data }: PageProps<typeof load>) {
   const { id, title, author, href, published, description, html, minutes, date } = data
   return (
     <Shell path={href} title={title} author={author} published={published} description={description}>
+      {data.css && <style data-article="">{data.css}</style>}
       <article>
         <h1>{title}</h1>
         <p className="meta">

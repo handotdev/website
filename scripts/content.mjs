@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, parse as parsePath, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { compile } from '@mdx-js/mdx'
@@ -67,10 +67,14 @@ async function render(id, body, tmp) {
     stdin: { contents: String(compiled), resolveDir: resolve(posts), sourcefile: id + '.mdx' },
     outfile, bundle: true, format: 'esm', platform: 'node', packages: 'external', jsx: 'automatic',
     loader: { '.webp': 'file', '.jpg': 'file', '.png': 'file', '.svg': 'file', '.mp4': 'file', '.vtt': 'file' },
-    assetNames: 'media/[name]-[hash]', publicPath: '/',
+    assetNames: 'media/[name]-[hash]', publicPath: '/', minifyWhitespace: true,
   })
   const { default: Content } = await import(pathToFileURL(outfile))
-  return images(renderToStaticMarkup(createElement(Content)), join(tmp, 'media'))
+  const html = await images(renderToStaticMarkup(createElement(Content)), join(tmp, 'media'))
+  // esbuild emits a sibling stylesheet only when the MDX imports CSS.
+  const stylesheet = join(tmp, id + '.css')
+  const css = existsSync(stylesheet) ? readFileSync(stylesheet, 'utf8') : undefined
+  return { html, css }
 }
 
 async function readWriting(file, tmp) {
@@ -84,9 +88,9 @@ async function readWriting(file, tmp) {
   // Validate all entries, but never compile a draft or a remote article body.
   const external = data.source ?? data.external
   if (external) return { id, ...data, external, href: external }
-  const html = await render(id, source.slice(header[0].length), tmp)
+  const { html, css } = await render(id, source.slice(header[0].length), tmp)
   const { minutes, summary } = prose(html)
-  return { id, ...data, href: '/posts/' + id + '/', html, minutes, description: data.description ?? summary }
+  return { id, ...data, href: '/posts/' + id + '/', html, css, minutes, description: data.description ?? summary }
 }
 
 export async function prepareContent() {
@@ -106,7 +110,8 @@ export async function prepareContent() {
     }
     entries.sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id))
     for (const file of readdirSync(media)) {
-      if (!entries.some(entry => entry.html?.includes('/media/' + file))) rmSync(join(media, file))
+      const src = '/media/' + file
+      if (!entries.some(entry => entry.html?.includes(src) || entry.css?.includes(src))) rmSync(join(media, file))
     }
     mkdirSync('public', { recursive: true })
     rmSync('public/media', { recursive: true, force: true })
