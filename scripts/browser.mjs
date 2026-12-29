@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { pages } from './test-pages.mjs'
 
@@ -33,6 +34,25 @@ try {
               count.top >= row.top - 1 && count.bottom <= row.bottom + 1
           })
           assert(aligned, 'View count must align to the right of the reading time')
+        }
+        if (path === fastSoftware) {
+          const prompt = page.locator('#prompt')
+          const label = prompt.locator('.prompt-toggle')
+          assert.equal(await label.textContent(), 'Prompt')
+          const body = prompt.locator('.prompt-body')
+          const faded = () => body.evaluate(el => el.scrollHeight > el.clientHeight &&
+            getComputedStyle(el).maskImage.includes('gradient'))
+          assert(await faded())
+          const fontSize = el => el.evaluate(node => parseFloat(getComputedStyle(node).fontSize))
+          assert(await fontSize(label) < await fontSize(body))
+          const copy = await prompt.getByRole('button', {name: 'Copy prompt'}).boundingBox()
+          assert(copy.width >= 44 && copy.height >= 44)
+          await body.locator('p').first().click()
+          assert(await body.evaluate(el => el.scrollHeight === el.clientHeight && getComputedStyle(el).maskImage === 'none'))
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+          await label.click()
+          assert(await faded())
+          await page.evaluate(() => window.scrollTo(0, 0))
         }
         assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
@@ -197,6 +217,8 @@ try {
         assert.equal(await page.locator('.screen-letter:visible').count(), 2)
         assert.equal(await page.locator('.keypress button:visible, .signups input:visible').count(), 0)
         assert.deepEqual(await page.locator('.signups td:last-child').allTextContents(), ['98', '51', '43', '35'])
+        assert.equal(await page.locator('#prompt button:visible').count(), 0)
+        assert(await page.locator('#prompt .prompt-body').evaluate(el => el.scrollHeight === el.clientHeight))
       }
     }
     if (long) await page.locator('a.back').click()
@@ -249,6 +271,36 @@ try {
     }
     await page.close()
     console.log('Keystroke timing and weekly signups passed.')
+  }
+  if (pages.includes(fastSoftware)) {
+    const page = await browser.newPage({viewport:{width:390,height:680}})
+    await page.route('**/api/views/', r => r.fulfill({status:204}))
+    // Never replace a developer's real clipboard during the test.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: {
+      async writeText(text) {
+        if (window.denyCopy) throw new Error('Clipboard blocked')
+        window.copied = text
+      },
+    }}))
+    await open(page, fastSoftware + '#prompt')
+    const expected = readFileSync('src/content/prompts/make-my-app-faster.txt', 'utf8').trim()
+    const prompt = page.locator('#prompt')
+    const copy = prompt.getByRole('button', {name:'Copy prompt'})
+    assert(await copy.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight))
+    await copy.press('Enter')
+    assert.equal(await page.evaluate(() => window.copied), expected)
+    assert.equal(await prompt.getByRole('status').textContent(), 'Copied')
+    await prompt.getByRole('button', {name:'Prompt',exact:true}).press('Space')
+    await prompt.locator('.prompt-body p').last().scrollIntoViewIfNeeded()
+    assert(await copy.evaluate(el => el.getBoundingClientRect().top >= 0))
+    await page.evaluate(() => { window.denyCopy = true })
+    await copy.press('Enter')
+    const field = prompt.locator('textarea')
+    assert.equal(await field.inputValue(), expected)
+    assert(await field.evaluate(el => el === document.activeElement &&
+      el.selectionStart === 0 && el.selectionEnd === el.value.length))
+    await page.close()
+    console.log('Full prompt, keyboard copy, deep link and clipboard fallback passed.')
   }
   {
     const page = await browser.newPage({viewport:{width:320,height:660},reducedMotion:'reduce',timezoneId:'Asia/Tokyo'})

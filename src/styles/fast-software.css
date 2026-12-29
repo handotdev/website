@@ -1,4 +1,4 @@
-.keypress, .signups { font-variant-numeric: tabular-nums; }
+.keypress, .signups { font-variant-numeric: tabular-nums; scroll-margin-top: var(--space-section); }
 :is(.keypress, .signups) .announcement {
   position: absolute;
   width: 1px;

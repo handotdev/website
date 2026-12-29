@@ -21,7 +21,7 @@ const countries = Object.entries(signups).map(([name, counts]) => ({
 }))
 
 export function SignupWindow() {
-  return <figure className="signups" aria-label="Seven days of sample signups">
+  return <figure id="signups" className="signups" aria-label="Seven days of sample signups">
     <div className="summary">
       <span>Signups by country</span>{' '}
       <label htmlFor="week">Dec {first} to Dec {first + 6}</label>

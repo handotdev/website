@@ -7,6 +7,7 @@ export type Writing = {
   author: string
   href: string
   description?: string
+  preview?: { art: string, alt: string }
   source?: string
   external?: string
   html?: string
