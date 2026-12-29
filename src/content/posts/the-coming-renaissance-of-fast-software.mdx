@@ -1,7 +1,12 @@
 ---
 title: "The coming renaissance of fast software"
 published: "2026-12-28"
+preview:
+  art: horse
+  alt: "A pixel horse at full gallop on a warm white background."
 ---
+import Prompt from '../../components/Prompt'
+import faster from '../prompts/make-my-app-faster.txt'
 import { Keypress, SignupWindow } from '../../components/fast-software'
 
 On a 1983 Apple IIe computer, it took 30 milliseconds for a letter to appear on screen after you pressed a key.
@@ -119,6 +124,8 @@ Now that ticket is a prompt. And the first competitor to run it wins the vote.
 Back in 1995, Wirth summed up why software is slow in three words. [Never enough time.](https://gwern.net/doc/cs/algorithm/1995-wirth.pdf#page=2)
 
 In a world where fast is cheap, slow will be a choice.
+
+<Prompt text={faster} />
 
 <footer className="footnotes">
 

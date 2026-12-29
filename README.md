@@ -42,6 +42,29 @@ Push to `main`. The article, archive, social tags, reading time and RSS are gene
 
 Use [Figure](src/components/Figure.tsx) for local images and [Film](src/components/Film.tsx) for playback on demand. See [the YC essay](src/content/posts/ycombinator.mdx). A component can use a local native script and enhance visible HTML. Keep the fallback readable with scripts disabled. The build inlines CSS imported by an MDX component only on posts that use it. See the [fast software figures](src/components/fast-software).
 
+### Include a copyable prompt
+
+Save plain text in `src/content/prompts/`. Give it a short first paragraph for the preview, then leave a blank line before the rest. Import the file and the component in your MDX.
+
+```mdx
+import Prompt from '../../components/Prompt'
+import faster from '../prompts/make-my-app-faster.txt'
+
+<Prompt text={faster} />
+```
+
+The copy button copies every paragraph, even when collapsed. Readers without JavaScript can expand and select the full text. A single paragraph needs no disclosure. The first prompt links to `#prompt`. For additional prompts, use a unique anchor such as `<Prompt id="review" text={review} />`. RSS links to each prompt and the reading time covers the essay.
+
+### Give an essay its own share image
+
+The skyline is the default. To use another pixel drawing, save a tightly cropped SVG with explicit dimensions under `src/assets/`. Use `currentColor` for the ink. Set `preview` in the post’s frontmatter using the filename without its extension.
+
+```yaml
+preview:
+  art: horse
+  alt: "A pixel horse at full gallop on a warm white background."
+```
+
 ## Edit the site
 
 - Edit the [bio and beliefs](src/data/home.ts) and [interviews and talks](src/data/interviews.ts) separately. Each belief starts with a medium-weight `lead` and optional `link`, followed by a period and the regular-weight `detail`. Appearances are grouped by year below Writings on the homepage. The former `/interviews/` address redirects to `/#interviews`.

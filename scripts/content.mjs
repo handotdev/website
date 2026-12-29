@@ -20,6 +20,7 @@ const metadata = z.object({
   published: z.iso.date(),
   author: text.default('Han Wang'),
   description: text.optional(),
+  preview: z.object({ art: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), alt: text }).optional(),
   draft: z.boolean().default(false),
   source: url.optional(),
   external: url.optional(),

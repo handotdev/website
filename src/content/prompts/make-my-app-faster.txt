@@ -1,0 +1,41 @@
+Find the one change that would give people the most time back in this app. Make it, then prove it worked.
+
+Start by using the app. Read the project instructions, get it running locally, and do the thing someone who uses it every day would do fifty times. If this is a library, a service, or a CLI, build a small, realistic caller. Use test data and a production build where possible. Leave production systems, real customer data, and unrelated work alone.
+
+1. Find the wait
+
+Pick three things people do often. For each one, name the exact moment the wait starts and the first moment the person can do what they came to do. If I switch projects, I’m done when I can open an issue in the new project. Painting the empty sidebar doesn’t count.
+
+Time all three. Consider how often each happens and how much of the wait you could remove. Saving 80 milliseconds on 100 interactions gives someone more time back than saving five seconds once. Use existing usage data if available. Label guesses about frequency. Pick the best opportunity and explain the choice in a sentence.
+
+2. Make the slow case repeatable
+
+Before changing the implementation, save a small benchmark that another engineer can run. Include a typical case and a difficult one, like an account with years of history. Use the same inputs for every comparison and check that the result is correct.
+
+Measure a fresh start separately from repeated use. Record the environment, build, data size, number of runs and spread. Report the median and, with enough samples, the slow end of the distribution. Run the unchanged version twice to find out how much the numbers move on their own.
+
+3. Account for the time
+
+Trace one slow run from the original action to the usable result. Write down where the milliseconds went. Separate the work that blocks the next step from work that happens in parallel. Follow the trace across the boundaries in this codebase, even if that takes you from a click to a database query and back to the next paint.
+
+Test your explanation with a small, reversible experiment. For example, replay a captured local response to see how much time the client still spends rendering. Remove the shortcut before measuring the real fix.
+
+4. Make the change
+
+First look for work you can delete. Then look for work you can do once, do in parallel, or limit to what changed. If a deeper change looks promising, prototype it and compare it with the simple version. Keep the simplest version that delivers the gain.
+
+For a routine interaction, try to get the full result under 100 milliseconds. If it’s already there, look at the slow cases. For longer tasks, try to cut the wait in half. Treat those as goals. Keep measuring the original task even if you make it feel faster along the way.
+
+After the first win, profile the whole interaction again. If you made a function ten times faster and the user saved two milliseconds, keep going. Stop when the next change would add more complexity than the measured benefit justifies.
+
+5. Try to break it
+
+Compare the old and new results on the same inputs. Test the cases most likely to expose your change. If you added a cache, edit the data and switch accounts. If you parallelized requests, make the first one finish last. If you deferred work, immediately do the next thing a user would do.
+
+Check startup, memory, bytes transferred and server work where relevant. Look for a cost you’ve moved to another user, another screen, or a later request. Preserve permissions, accessibility, correctness, and error handling. Run the existing tests and add a focused regression test.
+
+6. Show me the difference
+
+Repeat the original benchmark under the same conditions. Alternate old and new runs if the result is close. If the difference disappears in the noise, discard your speculative change, revisit the trace, and try the next best idea.
+
+Leave me a reviewable patch and one command to reproduce the comparison. Start your report with the action that got faster and the time it took before and after. Include the raw numbers, the cause, the tests you ran, any tradeoffs and the next bottleneck. If you couldn’t measure something, say so. Don’t invent a result or deploy the change.

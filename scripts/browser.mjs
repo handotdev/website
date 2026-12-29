@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { pages } from './test-pages.mjs'
 
@@ -33,6 +34,18 @@ try {
               count.top >= row.top - 1 && count.bottom <= row.bottom + 1
           })
           assert(aligned, 'View count must align to the right of the reading time')
+        }
+        if (path === fastSoftware) {
+          const prompt = page.locator('#prompt')
+          assert.equal(await prompt.locator('figcaption').textContent(), 'Prompt')
+          assert(!await prompt.locator('details p').first().isVisible())
+          const copy = await prompt.getByRole('button', {name: 'Copy prompt'}).boundingBox()
+          assert(copy.width >= 44 && copy.height >= 44)
+          await prompt.locator('summary').click()
+          assert(await prompt.locator('details p').last().isVisible())
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+          await prompt.locator('summary').click()
+          await page.evaluate(() => window.scrollTo(0, 0))
         }
         assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
@@ -197,6 +210,9 @@ try {
         assert.equal(await page.locator('.screen-letter:visible').count(), 2)
         assert.equal(await page.locator('.keypress button:visible, .signups input:visible').count(), 0)
         assert.deepEqual(await page.locator('.signups td:last-child').allTextContents(), ['98', '51', '43', '35'])
+        assert(!await page.locator('#prompt button').isVisible())
+        await page.locator('#prompt summary').click()
+        assert(await page.locator('#prompt details p').last().isVisible())
       }
     }
     if (long) await page.locator('a.back').click()
@@ -249,6 +265,36 @@ try {
     }
     await page.close()
     console.log('Keystroke timing and weekly signups passed.')
+  }
+  if (pages.includes(fastSoftware)) {
+    const page = await browser.newPage({viewport:{width:390,height:680}})
+    await page.route('**/api/views/', r => r.fulfill({status:204}))
+    // Never replace a developer's real clipboard during the test.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: {
+      async writeText(text) {
+        if (window.denyCopy) throw new Error('Clipboard blocked')
+        window.copied = text
+      },
+    }}))
+    await open(page, fastSoftware + '#prompt')
+    const expected = readFileSync('src/content/prompts/make-my-app-faster.txt', 'utf8').trim()
+    const prompt = page.locator('#prompt')
+    const copy = prompt.getByRole('button', {name:'Copy prompt'})
+    assert(await copy.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight))
+    await copy.press('Enter')
+    assert.equal(await page.evaluate(() => window.copied), expected)
+    assert.equal(await prompt.getByRole('status').textContent(), 'Prompt copied')
+    await prompt.locator('summary').press('Space')
+    await prompt.locator('details p').last().scrollIntoViewIfNeeded()
+    assert(await copy.evaluate(el => el.getBoundingClientRect().top >= 0))
+    await page.evaluate(() => { window.denyCopy = true })
+    await copy.press('Enter')
+    const field = prompt.locator('textarea')
+    assert.equal(await field.inputValue(), expected)
+    assert(await field.evaluate(el => el === document.activeElement &&
+      el.selectionStart === 0 && el.selectionEnd === el.value.length))
+    await page.close()
+    console.log('Full prompt, keyboard copy, deep link and clipboard fallback passed.')
   }
   {
     const page = await browser.newPage({viewport:{width:320,height:660},reducedMotion:'reduce',timezoneId:'Asia/Tokyo'})

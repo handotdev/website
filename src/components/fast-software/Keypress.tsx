@@ -9,7 +9,7 @@ const computers = [
 ]
 
 export function Keypress() {
-  return <figure className="keypress" aria-label="Simulated keystroke on two computers">
+  return <figure id="keypress" className="keypress" aria-label="Simulated keystroke on two computers">
     <div className="computers">
       {computers.map(({ name, year, delay, Drawing }) =>
         <div key={name} data-delay={delay}>

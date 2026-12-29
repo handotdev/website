@@ -1,0 +1,70 @@
+.prose .prompt { margin-block: var(--space-section); scroll-margin-block: var(--space-section); }
+.prose .prompt figcaption {
+  margin: 0 0 var(--space-heading);
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: var(--weight-heading);
+  line-height: 1.5;
+}
+.prompt-body {
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  padding: 14px var(--space-related);
+  border-radius: 8px;
+  font-size: .96em;
+  line-height: 1.62;
+}
+.prompt-body p { white-space: pre-wrap; }
+.prompt-body details { margin-bottom: -12px; }
+.prompt-body details p { margin-top: var(--space-related); }
+.prompt-body .list-lead { margin-top: var(--space-section-heading); }
+.prompt-body .list-lead + p { margin-top: var(--space-item); }
+
+/* A narrow gutter keeps the copy control in reach on long prompts. */
+.prompt-copy { position: sticky; top: 12px; height: 0; }
+.prompt-copy:not([hidden]) ~ :is(p, details) { margin-right: 24px; }
+.prompt-copy button, .prompt summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 44px;
+  color: color-mix(in srgb, var(--quiet) 85%, var(--ink));
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.prompt-copy button { position: absolute; right: -14px; top: -11px; width: 44px; justify-content: center; }
+.prompt :is(button, summary):is(:hover, :focus-visible), .prompt button[data-copied] { color: var(--ink); }
+.prompt button:not([data-copied]) svg > path, .prompt button[data-copied] g { display: none; }
+.prompt [role=status] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+/* Keep the native disclosure below the text in both states. */
+.prompt details[open] { display: flex; flex-direction: column-reverse; }
+.prompt summary { list-style: none; margin: 1px 0 0; }
+.prompt summary::-webkit-details-marker { display: none; }
+.prompt details[open] summary { margin-top: var(--space-item); }
+.prompt details[open] summary svg { transform: rotate(180deg); }
+.prompt details[open] summary span:first-child, .prompt details:not([open]) summary span:last-of-type { display: none; }
+.prompt-body:has(textarea) .prompt-copy { position: relative; height: auto; top: 0; }
+.prompt-body:has(textarea) [role=status] {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 0 24px var(--space-item) 0;
+  font-size: var(--text-small);
+}
+.prompt textarea {
+  width: calc(100% - 24px);
+  height: 9em;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 1em);
+  padding: var(--space-item);
+  margin-bottom: var(--space-item);
+}

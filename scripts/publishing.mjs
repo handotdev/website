@@ -103,12 +103,14 @@ try {
   const dynamic = fixture.replace('The whole', `import Demo from '../../components/WeekendCheck'
 import Figure from '../../components/Figure'
 import Film from '../../components/Film'
+import Prompt from '../../components/Prompt'
 import image from '../../assets/articles/figstack.webp'
 import video from '../../assets/articles/doc-writer.mp4'
 import poster from '../../assets/articles/doc-writer.webp'
 
 The whole`) + '\n' + 'word '.repeat(210) + '\n\n<Demo />\n\n```js\n' + 'example '.repeat(300) +
-    '\n```\n\n<Figure src={image} alt="Figstack" />\n\n<Film src={video} poster={poster} label="Doc Writer" />\n'
+    '\n```\n\n<Figure src={image} alt="Figstack" />\n\n<Film src={video} poster={poster} label="Doc Writer" />\n' +
+    '\n<Prompt text="First prompt." />\n\n<Prompt id="second" text={"Second prompt.\\n\\nNext paragraph."} />\n'
   writeFileSync(file, dynamic)
   build()
   verify(2, true)
@@ -117,7 +119,15 @@ The whole`) + '\n' + 'word '.repeat(210) + '\n\n<Demo />\n\n```js\n' + 'example 
     const browser = await chromium.launch()
     try {
       const p = await browser.newPage()
+      await p.addInitScript(() => Object.defineProperty(navigator, 'clipboard',
+        { value: { async writeText(text) { window.copied = text } } }))
       await p.goto(new URL(path, process.env.CHECK_BROWSER).href)
+      assert.equal(await p.locator('#prompt details').count(), 0)
+      await p.locator('#second button').click()
+      assert.equal(await p.evaluate(() => window.copied), 'Second prompt.\n\nNext paragraph.')
+      assert.equal(await p.locator('#prompt [role=status]').textContent(), '')
+      await p.locator('#prompt button').click()
+      assert.equal(await p.evaluate(() => window.copied), 'First prompt.')
       const button = p.locator('#' + unique)
       await button.click({timeout:4000})
       assert.equal(await button.getAttribute('aria-expanded'), 'false')

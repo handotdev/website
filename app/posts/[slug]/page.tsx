@@ -18,7 +18,7 @@ export default function Article({ data }: PageProps<typeof load>) {
   if (!data) return <Shell title="Page not found" path="/404.html"><h1>Page not found</h1></Shell>
   const { id, title, author, href, published, description, html, minutes, date } = data
   return (
-    <Shell path={href} title={title} author={author} published={published} description={description}>
+    <Shell path={href} title={title} author={author} published={published} description={description} preview={data.preview}>
       {data.css && <style data-article="">{data.css}</style>}
       <article>
         <h1>{title}</h1>

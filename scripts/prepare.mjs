@@ -36,11 +36,21 @@ function lightColor(name) {
   return color
 }
 
-const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-  <rect width="100%" height="100%" fill="${lightColor('paper')}"/>
-  <g transform="translate(350 251) scale(4)" color="${lightColor('ink')}">${skyline}</g>
-</svg>`
-await sharp(Buffer.from(card)).removeAlpha().png({ compressionLevel: 9 }).toFile('public/og.png')
+async function shareCard(svg, file, offsetY = 0) {
+  const { width, height } = await sharp(Buffer.from(svg)).metadata()
+  const x = 600 - width * 2
+  const y = 315 - height * 2 + offsetY
+  const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+    <rect width="100%" height="100%" fill="${lightColor('paper')}"/>
+    <g transform="translate(${x} ${y}) scale(4)" color="${lightColor('ink')}">${svg}</g>
+  </svg>`
+  await sharp(Buffer.from(card)).removeAlpha().png({ compressionLevel: 9 }).toFile(file)
+}
+// The skyline has two extra transparent rows above the drawing.
+await shareCard(skyline, 'public/og.png', -4)
+for (const { preview, external } of entries) {
+  if (preview && !external) await shareCard(read('assets/' + preview.art + '.svg'), 'public/media/' + preview.art + '-og.png')
+}
 writeFileSync('public/favicon.png', await favicon(64))
 writeFileSync('public/apple-touch-icon.png', await favicon(180))
 

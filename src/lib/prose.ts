@@ -8,6 +8,7 @@ function readable(html: string) {
 
 export function prose(html: string) {
   const $ = readable(html)
+  $('figure.prompt').remove()
   const summary = $('p').first().text().trim()
   $('pre, code, video').replaceWith(' ')
   $('p,li,h1,h2,h3,h4,h5,h6,aside,figure,blockquote,td,br').after(' ')
@@ -19,6 +20,11 @@ export function prose(html: string) {
 // controls, styles, scripts, framework instructions or relative URLs.
 export function feedBody(html: string, page: URL) {
   const $ = readable(html)
+  // Keep a long, collapsible prompt from taking over the whole feed entry.
+  $('figure.prompt').each((_, el) => {
+    const link = $('<a>').attr('href', '#' + el.attribs.id).text('Copy the prompt')
+    $(el).replaceWith($('<p>').append(link))
+  })
   $('video').each((_, el) => { $(el).replaceWith($(el).find('a').first()) })
   const tags = new Set('p a em i b strong ol ul li hr br blockquote code pre h1 h2 h3 h4 h5 h6 img figure figcaption sup sub aside table thead tbody th tr td'.split(' '))
   for (const el of $('*').toArray().reverse()) {

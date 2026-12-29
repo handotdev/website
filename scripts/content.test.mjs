@@ -21,3 +21,11 @@ test('feed retains visible content, safe absolute links and video alternatives',
   assert.equal(feed, '<aside>Read <a href="https://example.org/post/">here</a>.</aside>' +
     '<p>Fallback</p><a href="https://example.org/posts/test/a.mp4">Watch</a>')
 })
+
+test('a long prompt stays out of reading time and links from the feed', () => {
+  const page = new URL('https://example.org/posts/test/')
+  const html = '<p>My essay.</p><figure class="prompt" id="review"><figcaption>Prompt</figcaption>' +
+    '<p>Read this.</p><details><summary>Show more</summary><p>' + 'example '.repeat(500) + '</p></details></figure>'
+  assert.deepEqual(prose(html), { summary: 'My essay.', minutes: 1 })
+  assert.equal(feedBody(html, page), '<p>My essay.</p><p><a href="' + page.href + '#review">Copy the prompt</a></p>')
+})
