@@ -10,6 +10,7 @@ export type Writing = {
   source?: string
   external?: string
   html?: string
+  css?: string
   minutes?: number
 }
 

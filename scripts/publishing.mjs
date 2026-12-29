@@ -6,6 +6,7 @@ import { load } from 'cheerio'
 const slug = 'weekend-publishing-check'
 const file = 'src/content/posts/' + slug + '.mdx'
 const component = 'src/components/WeekendCheck.tsx'
+const stylesheet = 'src/components/WeekendCheck.css'
 const path = '/posts/' + slug + '/'
 const root = '.vercel/output/static'
 const html = name => load(readFileSync(root + name + 'index.html'))
@@ -39,7 +40,8 @@ const behavior = `
     button.setAttribute('aria-expanded', String(!note.hidden))
   }
 `
-const widget = `export default function Demo() {
+const widget = `import './WeekendCheck.css'
+export default function Demo() {
   return <section>
     <p>Weekend fallback for readers.</p>
     <button hidden type="button" aria-expanded="true" id="${unique}">Toggle</button>
@@ -63,6 +65,8 @@ function verify(minutes, interactive) {
   assert(item.find('description').text().includes('two days to try it'))
   assert.equal(item.find('description').text().includes('Weekend fallback'), interactive)
   assert(!item.find('description').text().includes('aria-expanded'))
+  assert(!item.find('description').text().includes(unique))
+  assert.equal($('head style').text().includes(unique), interactive)
   if (interactive) {
     const image = $('.prose img')
     assert.match(image.attr('src'), /^\/media\/.+\.webp$/)
@@ -80,7 +84,7 @@ function verify(minutes, interactive) {
   }
 }
 
-assert(!existsSync(file) && !existsSync(component), 'Refusing to overwrite an existing file')
+assert(![file, component, stylesheet].some(existsSync), 'Refusing to overwrite an existing file')
 try {
   writeFileSync(file, fixture)
   build()
@@ -93,6 +97,7 @@ try {
     })
   }
   writeFileSync(component, widget)
+  writeFileSync(stylesheet, `#${unique} { color: var(--ink) }`)
   // Exactly 225 visible words before the widget. Its four fallback words
   // change the reading time, but its source and the code sample must not.
   const dynamic = fixture.replace('The whole', `import Demo from '../../components/WeekendCheck'
@@ -155,5 +160,6 @@ The whole`) + '\n' + 'word '.repeat(210) + '\n\n<Demo />\n\n```js\n' + 'example 
 } finally {
   if (existsSync(file)) unlinkSync(file)
   if (existsSync(component)) unlinkSync(component)
+  if (existsSync(stylesheet)) unlinkSync(stylesheet)
   build()
 }

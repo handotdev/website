@@ -40,7 +40,7 @@ If a post previously had a local page, keep its filename and set `source` to the
 
 Push to `main`. The article, archive, social tags, reading time and RSS are generated from the same MDX. The example above becomes `/posts/a-weekend-project/`. The [content builder](scripts/content.mjs) validates drafts but excludes them before bundling. Keep private media under `src/assets`, imported from MDX. Everything in `public/` would be published unconditionally.
 
-Use [Figure](src/components/Figure.tsx) for local images and [Film](src/components/Film.tsx) for playback on demand. See [the YC essay](src/content/posts/ycombinator.mdx). A component can use a local native script and enhance visible HTML. Keep the fallback readable with scripts disabled.
+Use [Figure](src/components/Figure.tsx) for local images and [Film](src/components/Film.tsx) for playback on demand. See [the YC essay](src/content/posts/ycombinator.mdx). A component can use a local native script and enhance visible HTML. Keep the fallback readable with scripts disabled. The build inlines CSS imported by an MDX component only on posts that use it. See the [fast software figures](src/components/fast-software).
 
 ## Edit the site
 

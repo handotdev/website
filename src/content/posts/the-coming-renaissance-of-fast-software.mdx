@@ -2,10 +2,13 @@
 title: "The coming renaissance of fast software"
 published: "2026-12-28"
 ---
+import { Keypress, SignupWindow } from '../../components/fast-software'
 
 On a 1983 Apple IIe computer, it took 30 milliseconds for a letter to appear on screen after you pressed a key.
 
 On a 2014 MacBook Pro, it took 100 milliseconds.<sup><a id="ref-1" href="#note-1" role="doc-noteref" aria-label="Footnote 1">1</a></sup>
+
+<Keypress />
 
 In a [1995 paper](https://gwern.net/doc/cs/algorithm/1995-wirth.pdf), Niklaus Wirth popularized what’s now known as Wirth’s Law.
 
@@ -59,8 +62,6 @@ We’ll see a lot more rewrites like this in 2027. Close to none of it by hand.
 
 Rewrites are just the loud version. The quiet version is every performance ticket that never got staffed. The query that runs once per row. The 4 MB bundle. The endpoint that gets called three times on every page load. None of those need a new language. They need an afternoon nobody ever had.
 
-And agents can go a lot lower than Rust. [Daniel Lemire](https://lemire.me/blog/2026/04/05/can-your-ai-rewrite-your-code-in-assembly/) had Claude and Grok compete to count exclamation marks in a string. His C++ version averaged 1,200 instructions per string. Claude got it down to 154 in ARM assembly. (Lemire notes that this particular win didn’t need to stay in assembly. The agent still found it.)
-
 The closer we get to programming in English, the closer our software can get to the metal.
 
 ## What makes it safe
@@ -88,6 +89,8 @@ Spinners, skeleton screens and progress bars exist to apologize for a wait. By t
 At 30 seconds a query, I’ll pick a date range, hit “Run” and wait for a chart of signups by country.
 
 At 30 milliseconds, I’ll drag the date-range slider back and forth and watch the bars move. I might run a hundred queries without ever hitting “Run.”
+
+<SignupWindow />
 
 ### Your tests will run as you type
 
