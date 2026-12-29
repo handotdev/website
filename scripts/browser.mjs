@@ -22,6 +22,16 @@ try {
           assert.equal(await page.locator('#views').textContent(), '1,284 views')
           assert.equal(await page.locator('article .meta').evaluate(el =>
             Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))), width < 441 ? 2 : 1)
+          const aligned = await page.locator('#views').evaluate(views => {
+            const text = document.createRange()
+            text.selectNodeContents(views)
+            const count = text.getBoundingClientRect()
+            const row = views.previousElementSibling.getBoundingClientRect()
+            const edge = views.parentElement.getBoundingClientRect().right
+            return Math.abs(count.right - edge) < 1 && count.left > row.right &&
+              count.top >= row.top - 1 && count.bottom <= row.bottom + 1
+          })
+          assert(aligned, 'View count must align to the right of the reading time')
         }
         assert.equal(await page.locator('html').getAttribute('data-theme'), mode)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
