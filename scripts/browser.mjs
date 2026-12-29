@@ -174,6 +174,23 @@ try {
     }
     await page.close()
   }
+  for (const path of pages.filter(path => path.startsWith('/posts'))) {
+    // Each row of a Keys figure repeats the typed text after its own delay.
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 } })
+    await page.route('**/api/views/', r => r.fulfill({ status: 204 }))
+    await open(page, path)
+    const input = page.locator('.keys input')
+    if (await input.count()) {
+      const screens = () => page.locator('.keys .screen').allTextContents()
+      const slowest = Math.max(...await page.locator('.keys tr').evaluateAll(rows => rows.map(row => Number(row.dataset.value))))
+      await input.fill('fast')
+      assert((await screens()).includes(''), 'A row repeated the text before its delay')
+      await page.waitForTimeout(slowest + 100)
+      assert.deepEqual([...new Set(await screens())], ['fast'])
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    }
+    await page.close()
+  }
   {
     const page = await browser.newPage({javaScriptEnabled:false,colorScheme:'dark',viewport:{width:320,height:680}})
     for(const path of pages) {
@@ -181,7 +198,12 @@ try {
       assert(await page.locator('main').isVisible())
       assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(18, 18, 19)')
       assert(!await page.locator('button#theme').isVisible())
-      if (path.startsWith('/posts')) assert((await page.locator('article .prose').textContent()).trim())
+      if (path.startsWith('/posts')) {
+        assert((await page.locator('article .prose').textContent()).trim())
+        // Measurements stay readable as a table and never offer a dead field.
+        assert(!await page.locator('.keys input').isVisible())
+        for (const row of await page.locator('.bars tr').all()) assert(await row.isVisible())
+      }
     }
     if (long) await page.locator('a.back').click()
     assert(await page.locator('#writings + #interviews a').first().isVisible())

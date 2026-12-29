@@ -35,6 +35,40 @@
 .prose figcaption { margin-top: 8px; }
 .prose figure video { margin: 0; }
 .prose :is(pre, table) { display: block; overflow: auto; max-width: 100%; }
+/* Measurements: a label, a value and a rule drawn to scale under each row. */
+.bars { --track: color-mix(in srgb, currentColor 14%, transparent); }
+.prose .bars table { overflow: visible; }
+.bars tbody { display: block; }
+.bars tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-related); }
+.bars tr + tr { margin-top: var(--space-compact); }
+.bars :is(th, td) { padding: 0; font-weight: inherit; text-align: start; }
+.bars td { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.bars tr::after {
+  content: '';
+  grid-column: 1 / -1;
+  height: 2px;
+  margin-top: var(--space-item);
+  background: linear-gradient(to right, currentColor var(--share), var(--track) 0);
+}
+/* Each row repeats the typed text on its own line. Phones zoom into fields set under 16px. */
+.keys { --type: .92em; }
+@media (pointer: coarse) { .keys { --type: 16px; } }
+.keys :is(input, .screen) { font: var(--type)/1.65 ui-monospace, monospace; }
+.keys .screen { grid-column: 1 / -1; overflow: hidden; color: var(--ink); white-space: pre; }
+.keys .screen::after { content: ''; display: inline-block; width: 2px; height: 1.2em; margin-inline-start: 1px; background: var(--quiet); vertical-align: text-bottom; }
+.keys input:not([hidden]) { display: block; }
+.keys input {
+  width: 100%;
+  margin-top: var(--space-related);
+  padding: 0 0 var(--space-item);
+  border: 0;
+  border-bottom: 2px solid var(--track);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.keys input:focus-visible { outline: 0; border-radius: 0; border-bottom-color: var(--quiet); }
+.keys input::placeholder { color: var(--quiet); opacity: 1; }
 .prose code { font: .92em/1.65 ui-monospace, monospace; }
 .prose pre { padding: 12px 14px; background: color-mix(in srgb, currentColor 5%, transparent); white-space: pre; }
 .prose sup { line-height: 0; }

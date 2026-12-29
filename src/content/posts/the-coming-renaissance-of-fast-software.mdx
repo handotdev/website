@@ -4,10 +4,14 @@ published: "2026-12-28"
 ---
 
 import Aside from '../../components/Aside'
+import Bars from '../../components/Bars'
+import Keys from '../../components/Keys'
 
 On a 1983 Apple IIe computer, it took 30 milliseconds for a letter to appear on screen after you pressed a key.
 
 On a 2014 MacBook Pro, it took 100 milliseconds.
+
+<Keys rows={[['Apple IIe, 1983', 30], ['MacBook Pro, 2014', 100]]}>Time from a keypress to a letter on screen.</Keys>
 
 <Aside>Dan Luu actually spent a few months carrying around a high-speed camera to see if the computers he grew up with were faster or if he was just nostalgic. [His write-up is worth a read.](https://danluu.com/input-lag/)</Aside>
 
@@ -40,6 +44,8 @@ That’s exactly what I did.
 I spent part of my Christmas break building [Vessel](https://github.com/handotdev/vessel), a React framework with a native HTTP server written in Blood. Three days and about 320 commits later, nearly all of them written by a coding agent, I still can’t write a line of Blood by hand.
 
 On Next.js, a fresh page took 19.99 milliseconds to serve. [On Vessel, it took 1.11](https://github.com/handotdev/vessel#performance).
+
+<Bars unit="ms" rows={[['Next.js', 19.99], ['Vessel', 1.11]]}>Median time to serve a fresh page from a 100-page catalog, with 32 clients at once.</Bars>
 
 ## The last layer
 

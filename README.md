@@ -42,6 +42,8 @@ Push to `main`. The article, archive, social tags, reading time and RSS are gene
 
 Use [Figure](src/components/Figure.tsx) for local images and [Film](src/components/Film.tsx) for playback on demand. See [the YC essay](src/content/posts/ycombinator.mdx). A component can use a local native script and enhance visible HTML. Keep the fallback readable with scripts disabled.
 
+Use [Bars](src/components/Bars.tsx) for a few measurements drawn to scale. [Keys](src/components/Keys.tsx) adds a field so readers can type against each row’s delay in milliseconds. See [the fast software essay](src/content/posts/the-coming-renaissance-of-fast-software.mdx). Both render a table, so the numbers reach RSS and readers without scripts.
+
 ## Edit the site
 
 - Edit the [bio and beliefs](src/data/home.ts) and [interviews and talks](src/data/interviews.ts) separately. Each belief starts with a medium-weight `lead` and optional `link`, followed by a period and the regular-weight `detail`. Appearances are grouped by year below Writings on the homepage. The former `/interviews/` address redirects to `/#interviews`.
@@ -59,7 +61,7 @@ Use [tokens.css](src/styles/tokens.css) for shared color, type, spacing, page di
 - [Shared navigation styles](src/styles/home.css) give both rows the same tap targets and colors. Controls use `--quiet` at rest and `--ink` on hover and keyboard focus. The header contains RSS and theme controls. Only the homepage uses [SocialLinks](src/components/SocialLinks.tsx), in a content row below the bio.
 - All top-level homepage sections use `--space-section-heading` between the heading and its content. [Beliefs](src/components/Beliefs.tsx) centers the Four points marker on the first line of each belief and preserves the hanging indent when text wraps. Opening phrases use `.list-lead` for medium emphasis between body text and headings.
 - Use `--space-related` for controls attached to prose, `--space-section` between ordinary sections, `--space-major` for archives and `--space-footer` above the skyline. [Archive](src/components/Archive.tsx) uses `--ink-title` and `--weight-title` for links. It keeps the same `--space-compact` gap between entries across all years.
-- [Article styles](src/styles/article.css) use the same type and spacing scale. New posts inherit the header and typography automatically.
+- [Article styles](src/styles/article.css) use the same type and spacing scale. New posts inherit the header and typography automatically. Measurement figures share one row: a label, a quiet value and a 2px rule drawn to scale in the text color.
 
 ## Local checks
 
