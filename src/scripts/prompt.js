@@ -1,7 +1,7 @@
 const figure = document.currentScript.closest('figure')
 const body = figure.querySelector('.prompt-body')
 const toggle = figure.querySelector('.prompt-toggle')
-const button = figure.querySelector('figcaption button')
+const button = figure.querySelector('.prompt-copy')
 const status = figure.querySelector('[role=status]')
 
 // Use the rendered height, since a short prompt can wrap on narrow screens.
@@ -9,11 +9,14 @@ function measure() {
   const style = getComputedStyle(body)
   const limit = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--lines'))
   toggle.hidden = body.scrollHeight <= Math.ceil(limit)
+  toggle.previousElementSibling.hidden = !toggle.hidden
 }
 if (window.ResizeObserver) {
-  toggle.setAttribute('aria-expanded', 'false')
   new ResizeObserver(measure).observe(body)
   measure()
+  body.addEventListener('click', () => {
+    if (!toggle.hidden && toggle.getAttribute('aria-expanded') === 'false' && !window.getSelection()?.toString()) toggle.click()
+  })
   toggle.addEventListener('click', () => {
     const collapse = toggle.getAttribute('aria-expanded') === 'true'
     toggle.setAttribute('aria-expanded', String(!collapse))

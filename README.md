@@ -53,7 +53,7 @@ import faster from '../prompts/make-my-app-faster.txt'
 <Prompt text={faster} />
 ```
 
-The copy button copies every paragraph, even when collapsed. Long prompts fade after six lines and expand on demand. Short prompts and readers without JavaScript get the full text. The default link is `#prompt`. For additional prompts, use a unique anchor such as `<Prompt id="review" text={review} />`. RSS links to each prompt and the reading time covers the essay.
+The copy button copies every paragraph, even when collapsed. Long prompts fade at the bottom and expand on demand. Short prompts and readers without JavaScript get the full text. The default link is `#prompt`. For additional prompts, use a unique anchor such as `<Prompt id="review" text={review} />`. RSS links to each prompt and the reading time covers the essay.
 
 ### Give an essay its own share image
 

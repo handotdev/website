@@ -37,7 +37,7 @@ try {
         }
         if (path === fastSoftware) {
           const prompt = page.locator('#prompt')
-          const label = prompt.locator('figcaption span').first()
+          const label = prompt.locator('.prompt-toggle')
           assert.equal(await label.textContent(), 'Prompt')
           const body = prompt.locator('.prompt-body')
           const faded = () => body.evaluate(el => el.scrollHeight > el.clientHeight &&
@@ -47,10 +47,10 @@ try {
           assert(await fontSize(label) < await fontSize(body))
           const copy = await prompt.getByRole('button', {name: 'Copy prompt'}).boundingBox()
           assert(copy.width >= 44 && copy.height >= 44)
-          await prompt.getByRole('button', {name:'Show more'}).click()
+          await body.locator('p').first().click()
           assert(await body.evaluate(el => el.scrollHeight === el.clientHeight && getComputedStyle(el).maskImage === 'none'))
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
-          await prompt.getByRole('button', {name:'Show less'}).click()
+          await label.click()
           assert(await faded())
           await page.evaluate(() => window.scrollTo(0, 0))
         }
@@ -290,7 +290,7 @@ try {
     await copy.press('Enter')
     assert.equal(await page.evaluate(() => window.copied), expected)
     assert.equal(await prompt.getByRole('status').textContent(), 'Copied')
-    await prompt.getByRole('button', {name:'Show more'}).press('Space')
+    await prompt.getByRole('button', {name:'Prompt',exact:true}).press('Space')
     await prompt.locator('.prompt-body p').last().scrollIntoViewIfNeeded()
     assert(await copy.evaluate(el => el.getBoundingClientRect().top >= 0))
     await page.evaluate(() => { window.denyCopy = true })

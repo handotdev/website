@@ -11,8 +11,14 @@ export default function Prompt({ id = 'prompt', text }: { id?: string, text: str
     <figure className="prompt" id={id}>
       <figcaption>
         <span>Prompt</span>
+        <button type="button" className="prompt-toggle" hidden aria-controls={id + '-text'} aria-expanded="false">
+          Prompt
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <span role="status" />
-        <button type="button" hidden aria-label="Copy prompt" title="Copy prompt">
+        <button type="button" className="prompt-copy" hidden aria-label="Copy prompt" title="Copy prompt">
           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"
             stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             <g>
@@ -28,12 +34,6 @@ export default function Prompt({ id = 'prompt', text }: { id?: string, text: str
           <p key={i} className={/^\d+\. [^\n]{1,60}$/.test(line) ? 'list-lead' : undefined}>{line}</p>
         )}
       </div>
-      <button type="button" className="prompt-toggle" hidden aria-controls={id + '-text'}>
-        <span>Show more</span><span>Show less</span>
-        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
       <script dangerouslySetInnerHTML={{ __html: script }} />
     </figure>
   )
