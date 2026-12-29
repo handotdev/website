@@ -1,0 +1,120 @@
+---
+title: "The coming renaissance of fast software"
+published: "2026-12-28"
+---
+
+import Aside from '../../components/Aside'
+
+On a 1983 Apple IIe computer, it took 30 milliseconds for a letter to appear on screen after you pressed a key.
+
+On a 2014 MacBook Pro, it took 100 milliseconds.
+
+<Aside>Dan Luu actually spent a few months carrying around a high-speed camera to see if the computers he grew up with were faster or if he was just nostalgic. [His write-up is worth a read.](https://danluu.com/input-lag/)</Aside>
+
+In a [1995 paper](https://gwern.net/doc/cs/algorithm/1995-wirth.pdf), Niklaus Wirth popularized what’s now known as Wirth’s Law.
+
+> Software is getting slower more rapidly than hardware becomes faster.
+
+Wirth blamed much of the bloat in software on the pressure to ship it faster.
+
+If a framework lets developers ship a month earlier in exchange for my app taking an extra 100 milliseconds to open, most developers will take the month.
+
+Individually, a lot of those tradeoffs made sense. But collectively, we decided that as computers got faster, software could afford to get slower.
+
+I think 2027 is the year we start getting those milliseconds back.
+
+## What happened over Christmas
+
+Three days before Christmas, Anomaly, the team behind OpenCode, released a programming language called [Blood](https://github.com/anomalyco/blood/releases/tag/v0.0.19). By Christmas, it had become the center of the tech ecosystem.
+
+Within days, people were building everything from a [web browser](https://bloodbrowser.context.dev/) to a [film studio](https://github.com/anomalyco/bloodshot) in it.
+
+As bullish as I am on Blood and the team at Anomaly, I believe that they tapped into something much bigger than a language. Right below the installation instructions in [Blood’s README](https://github.com/anomalyco/blood#get-started) is a one-line prompt for your coding agent.
+
+> Set up Blood from https://github.com/anomalyco/blood and read its skill.
+
+And that’s it. You can start building in Blood before you’ve learned to write a single line of it.
+
+That’s exactly what I did.
+
+I spent part of my Christmas break building [Vessel](https://github.com/handotdev/vessel), a React framework with a native HTTP server written in Blood. Three days and about 320 commits later, nearly all of them written by a coding agent, I still can’t write a line of Blood by hand.
+
+On Next.js, a fresh page took 19.99 milliseconds to serve. [On Vessel, it took 1.11](https://github.com/handotdev/vessel#performance).
+
+## The last layer
+
+A year ago, you couldn’t have convinced me to spend six months rewriting 100,000 lines of perfectly functional code to make an app 2x faster.
+
+But now I can hand most of that rewrite to a coding agent. And when I find a bug next summer, I’ll type pretty much the same prompt whether the codebase is in TypeScript or Blood.
+
+The language a team could write used to be the language its product was stuck in. That constraint is going away.
+
+We’ve spent decades building layers of abstraction to make programming easier. And ironically, the final layer of abstraction, coding agents, might be what allows us to strip away most of the layers beneath it.
+
+## From English to the metal
+
+Take [Electron](https://www.electronjs.org/docs/latest/why-electron#why-bundle-anything-at-all). A few web developers can ship the same app on Mac, Windows and Linux. It’s also how a simple desktop to-do list app can take up 100 MB. It ships with its own copy of Chromium, the open-source browser behind Google Chrome.
+
+For most startups, that was a pretty reasonable tradeoff.
+
+This month, the same team [replaced Electron in OpenCode](https://opencode.ai/changelog/v2.6.0) with Rune, a UI framework written in Rust. Their installers are now up to 40% smaller. [Discord](https://support.discord.com/hc/en-us/articles/45653406599575-How-to-Try-Discord-Phoenix-with-Nitro-Early-Access) also opened up early access to a faster, lighter Rust client.
+
+We’ll see a lot more rewrites like this in 2027. Close to none of it by hand.
+
+Rewrites are just the loud version. The quiet version is every performance ticket that never got staffed. The query that runs once per row. The 4 MB bundle. The endpoint that gets called three times on every page load. None of those need a new language. They need an afternoon nobody ever had.
+
+And agents can go a lot lower than Rust. [Daniel Lemire](https://lemire.me/blog/2026/04/05/can-your-ai-rewrite-your-code-in-assembly/) had Claude and Grok compete to count exclamation marks in a string. His C++ version averaged 1,200 instructions per string. Claude got it down to 154 in ARM assembly. (Lemire notes that this particular win didn’t need to stay in assembly. The agent still found it.)
+
+The closer we get to programming in English, the closer our software can get to the metal.
+
+## What makes it safe
+
+Typing was never the expensive part of a rewrite. The expensive part was every bug fix buried in the old code that the new code quietly forgot.
+
+So I’m just as interested in how we’ll verify all that code. Anthropic used [Rattle](https://github.com/anthropics/rattle/blob/main/rattle/examples/zlib/README.md) to prove that three versions of a compression library, including one with handwritten assembly, met the same specification.
+
+An agent can be as aggressive as it likes with the implementation when something stricter than a code review is checking the result.
+
+## What happens in 2027 when software gets fast
+
+Here are my predictions for what fast software will feel like.
+
+### Under 100 milliseconds will be the norm
+
+Almost every routine interaction in actively maintained software will take less than [100 milliseconds](https://www.nngroup.com/articles/response-times-3-important-limits/), roughly the threshold for feeling instant. A 2014 MacBook Pro spent that long drawing a single letter. In 2027, it should be enough to switch projects.
+
+### Loading screens will start to look dated
+
+Spinners, skeleton screens and progress bars exist to apologize for a wait. By the end of 2027, a spinner will say less about your connection and more about the team that shipped it.
+
+### The “Run” button will start disappearing
+
+At 30 seconds a query, I’ll pick a date range, hit “Run” and wait for a chart of signups by country.
+
+At 30 milliseconds, I’ll drag the date-range slider back and forth and watch the bars move. I might run a hundred queries without ever hitting “Run.”
+
+### Your tests will run as you type
+
+Blood [already skips tests](https://github.com/anomalyco/blood#readme) whose results couldn’t have changed. Its README says checking a one-line change in Blood’s own 3.6 million lines took about 0.2 seconds.
+
+At that speed, the moment I delete the `=` in `subtotal >= 100`, my editor will tell me I just broke free shipping for someone with exactly $100 in their cart.
+
+## Why it’s all going to get faster
+
+The same agents that can rewrite an app in Rust can also bury it in features nobody asked for. Cheap code cuts both ways, and plenty of teams will spend it on more features.
+
+But people often forget that speed is a feature.
+
+Put Linear and Jira side by side in a spreadsheet (sadly, still how a lot of enterprises buy software). Create an issue, assign it to a teammate, mark it as done. Two identical columns of green checkmarks.
+
+Now give Linear and Jira to 100 people for a week and ask them which one they’d keep. I’d be surprised if the vote came anywhere close to 50/50.
+
+Walmart actually found a way to put a dollar figure on speed. In [their now-famous 2012 study](https://www.slideshare.net/slideshow/walmart-pagespeedslide/25991009#46), they saw up to 1% more revenue when pages loaded just 100 milliseconds faster.
+
+Walmart can justify putting a team of engineers on those 100 milliseconds. At a startup, a ticket called “Make the app open faster” can sit in Linear for two years.
+
+Now that ticket is a prompt. And the first competitor to run it wins the vote.
+
+Back in 1995, Wirth summed up why software is slow in three words. [Never enough time.](https://gwern.net/doc/cs/algorithm/1995-wirth.pdf#page=2)
+
+In a world where fast is cheap, slow will be a choice.
