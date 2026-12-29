@@ -1,6 +1,29 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { prose, feedBody } from '../src/lib/prose.ts'
+import { snapshotViews } from './content.mjs'
+
+test('production builds only read existing totals for local posts and close the client', async () => {
+  const entries = [{ id: 'essay' }, { id: 'new' }, { id: 'bad' }, { id: 'remote', external: 'https://example.org/' }]
+  const reads = []
+  const env = { VERCEL_ENV: 'production', REDIS_URL: 'redis://test' }
+  const client = {
+    on() {},
+    async connect() { this.isOpen = true },
+    async get(key) {
+      reads.push(key)
+      if (key === 'views:{bad}') throw Error('unavailable')
+      return key === 'views:{essay}' ? '1234' : null
+    },
+    destroy() { this.isOpen = false },
+  }
+  await snapshotViews(entries, { ...env, VERCEL_ENV: 'preview' }, () => client)
+  assert.deepEqual(reads, [])
+  await snapshotViews(entries, env, () => client)
+  assert.deepEqual(reads, ['views:{essay}', 'views:{new}', 'views:{bad}'])
+  assert.deepEqual(entries.map(entry => entry.views), [1234, undefined, undefined, undefined])
+  assert.equal(client.isOpen, false)
+})
 
 test('225 visible words a minute, rounded up', () => {
   const html = '<p>' + 'it’s '.repeat(225) + '</p>'

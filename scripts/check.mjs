@@ -58,8 +58,8 @@ const items = rss('item')
 const site = rss('channel > link').text()
 assert.equal(site, 'https://han.dev/', 'RSS must point to the public site')
 assert.equal(rss('channel > [rel="self"]').attr('href'), new URL('/rss.xml', site).href)
-const cards = new Map(JSON.parse(readFileSync('src/generated/posts.json'))
-  .filter(post => !post.external && post.preview).map(post => [post.href, post.preview]))
+const posts = JSON.parse(readFileSync('src/generated/posts.json')).filter(post => !post.external)
+const cards = new Map(posts.filter(post => post.preview).map(post => [post.href, post.preview]))
 for (const path of ['/og.png', ...new Set([...cards.values()].map(p => '/media/' + p.art + '-og.png'))]) {
   const preview = sharp(fileFor(path))
   const image = await preview.metadata()
@@ -140,7 +140,16 @@ for (const file of files) {
     originals.add(url.href)
     assert($('.prose').text().trim(), 'Empty article in ' + file)
     assert($('time[datetime]').length && $('.meta').text().includes('min read'))
-    assert.equal($('#views').text(), '')
+    const { id, views } = posts.find(post => post.href === page)
+    assert.equal($('#views').attr('data-id'), id)
+    if (views !== undefined) {
+      assert.equal(process.env.VERCEL_ENV, 'production')
+      assert(Number.isSafeInteger(views) && views > 0)
+      assert.equal($('#views').attr('data-count'), String(views))
+      assert.equal($('#views').text(), views.toLocaleString('en-US') + (views === 1 ? ' view' : ' views'))
+    } else {
+      assert.equal($('#views').text(), '')
+    }
     assert.equal($('h1').text(), items.eq(links.indexOf(page)).find('title').text())
   } else {
     assert.equal($('#views').length, 0)

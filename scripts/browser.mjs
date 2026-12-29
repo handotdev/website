@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { load } from 'cheerio'
 import { chromium } from 'playwright'
 import { pages } from './test-pages.mjs'
 
@@ -8,6 +9,8 @@ const browser = await chromium.launch()
 const [home, short, long = short] = pages
 const fastSoftware = '/posts/the-coming-renaissance-of-fast-software/'
 const open = (p, path) => p.goto(new URL(path, origin).href, {waitUntil: 'load'})
+const waitForViews = (page, text) => page.waitForFunction(
+  expected => document.getElementById('views').textContent === expected, text, {timeout: 3000})
 
 try {
   for (const width of [320, 390, 768, 1440]) {
@@ -20,8 +23,7 @@ try {
       for (const path of pages) {
         await open(page, path)
         if (path.startsWith('/posts')) {
-          await page.waitForSelector('#views:not(:empty)', { timeout: 3000 })
-          assert.equal(await page.locator('#views').textContent(), '1,284 views')
+          await waitForViews(page, '1,284 views')
           assert.equal(await page.locator('article .meta').evaluate(el =>
             Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))), width < 441 ? 2 : 1)
           const aligned = await page.locator('#views').evaluate(views => {
@@ -161,25 +163,39 @@ try {
     console.log('Dimensions, theme and metadata passed at',width)
   }
 
-  for (const status of short ? [200,503] : []) {
+  if (short) {
     const page = await browser.newPage({ viewport:{ width: 320, height: 640 } })
-    let release
-    const blocked = new Promise(resolve => {release=resolve})
-    await page.route('**/api/views/', async route => {
-      await blocked
-      await route.fulfill({status, json: {views: 1}})
-    })
-    await open(page,short)
+    const counter = page.locator('#views')
     const first = page.locator('.prose p').first()
-    assert(await first.isVisible())
-    const before = await first.boundingBox()
-    await page.waitForTimeout(1200)
-    assert.equal(await page.locator('#views').textContent(),'')
-    release()
-    await page.waitForTimeout(300)
-    assert.equal(await page.locator('#views').textContent(),status===200?'1 view':'')
-    assert.deepEqual(await first.boundingBox(),before)
-    console.log('320px, delayed', status, 'first paragraph y =',before.y,'before and after')
+    let expected, before
+    // Keep the HTML count on failure, refresh it, then reload with the newer total.
+    for (const status of [503, 200, 503]) {
+      const blocked = Promise.withResolvers()
+      await page.route('**/api/views/', async route => {
+        const views = await blocked.promise
+        await route.fulfill({status, json: {views}})
+      }, {times: 1})
+      const request = page.waitForRequest('**/api/views/', {timeout: 3000})
+      const response = expected === undefined ? await open(page, short) : await page.reload()
+      expected ??= load(await response.text())('#views').text()
+      await request
+      assert(await first.isVisible())
+      before ??= await first.boundingBox()
+      assert.deepEqual(await first.boundingBox(), before)
+      assert.equal(await counter.textContent(), expected)
+
+      const views = Number(expected.replace(/\D/g, '')) + 1
+      const reply = page.waitForResponse('**/api/views/')
+      blocked.resolve(views)
+      await (await reply).finished()
+      if (status === 200) {
+        expected = views === 1 ? '1 view' : views.toLocaleString('en-US') + ' views'
+        await waitForViews(page, expected)
+      }
+      assert.equal(await counter.textContent(), expected)
+      assert.deepEqual(await first.boundingBox(), before)
+    }
+    console.log('Delayed view counts, failed refreshes and reloads kept the article in place.')
     await page.close()
   }
   {
