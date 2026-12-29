@@ -3,6 +3,18 @@ const id = output.dataset.id
 const cookie = 'read='
 const options = '; Path=' + location.pathname + '; SameSite=Strict; Secure'
 const read = () => document.cookie.split('; ').find(c => c.startsWith(cookie))?.slice(cookie.length)
+const key = 'han:views:' + id
+
+function display(views) {
+  const text = views.toLocaleString('en-US') + (views === 1 ? ' view' : ' views')
+  if (output.textContent !== text) output.textContent = text
+}
+
+// A reload can have a more recent total than the static HTML.
+try {
+  const cached = Number(sessionStorage.getItem(key))
+  if (Number.isSafeInteger(cached) && cached > Number(output.dataset.count || 0)) display(cached)
+} catch { /* The static count works without storage. */ }
 
 // A session cookie is shared by tabs, but restricted to this article. A
 // receipt survives timeouts and simultaneous opens. Drop it after success.
@@ -26,7 +38,8 @@ async function show() {
     const { views } = await response.json()
     if (!Number.isSafeInteger(views) || views < 1) return
     document.cookie = cookie + 'seen' + options
-    output.textContent = views.toLocaleString('en-US') + (views === 1 ? ' view' : ' views')
+    display(views)
+    sessionStorage.setItem(key, String(views))
   } catch { /* Reading works offline and without storage. */ }
 }
 

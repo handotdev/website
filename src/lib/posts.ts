@@ -15,7 +15,7 @@ export type Writing = {
   minutes?: number
 }
 
-export type Post = Writing & { html: string, minutes: number, description: string }
+export type Post = Writing & { html: string, minutes: number, description: string, views?: number }
 
 export function publishedWritings(): Writing[] {
   return writings

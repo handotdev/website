@@ -96,7 +96,9 @@ Drafts are excluded locally too. Use a local, unpushed edit to preview one.
 
 ## Views
 
-Only the production project has `REDIS_URL`. The browser waits for visibility and paint, then posts to `/api/views/`. A path-scoped session cookie is shared across tabs. Its temporary random value becomes the word `seen` after success. An atomic Redis script keeps one permanent integer per post and a one-hour receipt for duplicate requests. Repeat visits read the total. The counter stores no IP addresses or user agents. Storage failures, preview deployments, known bots, prefetches and invalid requests leave the count blank. Clearing session cookies starts a new session. The count is approximate when cookies or JavaScript are blocked.
+Only the production project has `REDIS_URL`. The build reads existing totals for local essays and includes them in the static HTML. A reload in the same tab can show a newer total from session storage. The browser waits for visibility and paint, then posts to `/api/views/` to refresh the count. If the request fails, the displayed total stays in place. New essays and builds without Redis show a count only once a total is available.
+
+A path-scoped session cookie is shared across tabs. Its temporary random value becomes the word `seen` after success. An atomic Redis script keeps one permanent integer per post and a one-hour receipt for duplicate requests. Repeat visits read the total. The counter stores no IP addresses or user agents. Preview deployments, known bots, prefetches and invalid requests never increment the count. Clearing session cookies starts a new session. The count is approximate when cookies or JavaScript are blocked.
 
 ## PostHog
 

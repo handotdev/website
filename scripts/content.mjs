@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'
 import { parse } from 'yaml'
 import { z } from 'zod'
+import { counterClient, viewKey } from '../src/lib/counter.ts'
 import { prose } from '../src/lib/prose.ts'
 
 const posts = 'src/content/posts'
@@ -94,6 +95,29 @@ async function readWriting(file, tmp) {
   return { id, ...data, href: '/posts/' + id + '/', html, css, minutes, description: data.description ?? summary }
 }
 
+// Read only public totals. Publishing must still work if Redis is down.
+export async function snapshotViews(entries, env = process.env, connect = counterClient) {
+  const posts = entries.filter(entry => !entry.external)
+  if (!posts.length || env.VERCEL_ENV !== 'production' || !env.REDIS_URL) return
+  let client, timer
+  const close = () => { if (client?.isOpen) client.destroy() }
+  try {
+    client = connect(env.REDIS_URL)
+    client.on('error', () => {}) // Connection and command failures reject the promises below.
+    timer = setTimeout(close, 3000)
+    await client.connect()
+    await Promise.allSettled(posts.map(async post => {
+      const views = Number(await client.get(viewKey(post.id)))
+      if (Number.isSafeInteger(views) && views > 0) post.views = views
+    }))
+  } catch {
+    console.warn('View counts unavailable at build time. Using the live counter only.')
+  } finally {
+    clearTimeout(timer)
+    close()
+  }
+}
+
 export async function prepareContent() {
   mkdirSync(generated, { recursive: true })
   const tmp = mkdtempSync(join(generated, 'mdx-'))
@@ -117,6 +141,7 @@ export async function prepareContent() {
     mkdirSync('public', { recursive: true })
     rmSync('public/media', { recursive: true, force: true })
     renameSync(media, 'public/media')
+    await snapshotViews(entries)
     writeFileSync(join(generated, 'posts.json'), JSON.stringify(entries))
     return entries
   } finally {

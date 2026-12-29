@@ -26,12 +26,14 @@ export default function Article({ data }: PageProps<typeof load>) {
           <span>By {author}</span>
           <time dateTime={published}>{date}</time>
           <span>{minutes} min read</span>
-          <span id="views" data-id={id} />
+          <span id="views" data-id={id} data-count={data.views}>
+            {data.views && data.views.toLocaleString('en-US') + (data.views === 1 ? ' view' : ' views')}
+          </span>
         </p>
+        <script dangerouslySetInnerHTML={{ __html: views }} />
         <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
       </article>
       <a className="back" href="/#writings">← All writings</a>
-      <script dangerouslySetInnerHTML={{ __html: views }} />
     </Shell>
   )
 }

@@ -20,6 +20,10 @@
   font-variant-numeric: tabular-nums;
 }
 #views::before { content: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #views:empty { opacity: 0; }
+  #views:not(:empty) { transition: opacity 160ms ease-out; }
+}
 @media (max-width: 440px) {
   .meta time { flex: 1 0 auto; }
   .meta > :first-child { flex: 0 0 auto; max-width: 100%; }

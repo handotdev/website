@@ -10,12 +10,18 @@ const record = `
   return tonumber(redis.call('GET', KEYS[1]))
 `
 
-function open(url: string) {
-  const client = createClient({
+export const viewKey = (id: string) => 'views:{' + id + '}'
+
+export function counterClient(url: string) {
+  return createClient({
     url,
     disableOfflineQueue: true,
     socket: { connectTimeout: 2200, reconnectStrategy: false },
   })
+}
+
+function open(url: string) {
+  const client = counterClient(url)
   client.on('error', () => { connection = undefined })
   return client.connect()
 }
@@ -23,7 +29,7 @@ function open(url: string) {
 let connection: ReturnType<typeof open> | undefined
 
 export async function total(url: string, id: string, visit: string) {
-  const key = 'views:{' + id + '}'
+  const key = viewKey(id)
   try {
     const client = await (connection ??= open(url))
     const result = visit === 'seen'
@@ -80,6 +86,6 @@ export async function countView(request: IncomingMessage, { origins, posts, bot 
     const views = await count(url, id, visit)
     if (Number.isSafeInteger(views) && views >= 1) return views
   } catch {
-    // An unavailable counter leaves the article readable without a count.
+    // Leave the existing article metadata alone if the counter is unavailable.
   }
 }
